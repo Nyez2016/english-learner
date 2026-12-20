@@ -1,0 +1,4440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>轻松学英语 · 零基础开口跟读助手</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-light: #ccfbf1;
+      --primary-soft: #f0fdfa;
+      --accent: #f59e0b;
+      --accent-soft: #fef3c7;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --success: #10b981;
+      --success-soft: #d1fae5;
+      --warning: #f59e0b;
+      --warning-soft: #fef3c7;
+      --danger: #ef4444;
+      --danger-soft: #fee2e2;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+      --shadow-sm: 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: all 0.18s ease;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .en-font {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0d9488, #14b8a6);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.28);
+    }
+
+    .brand-text h1 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .brand-text span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .nav-tab {
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--primary-dark);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    .view {
+      display: none;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Stats */
+    .hero-card {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #14b8a6 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 26px 28px;
+      box-shadow: 0 16px 35px -12px rgba(13, 148, 136, 0.38);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.09);
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .hero-title {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .hero-sub {
+      font-size: 14px;
+      opacity: 0.92;
+    }
+
+    .hero-badge {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      opacity: 0.88;
+      margin-bottom: 2px;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    /* Section header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-head p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Lesson Cards */
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      gap: 16px;
+    }
+
+    .lesson-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .lesson-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+      border-color: #99f6e4;
+    }
+
+    .lesson-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lesson-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      background: var(--primary-soft);
+      flex-shrink: 0;
+    }
+
+    .lesson-meta {
+      flex: 1;
+    }
+
+    .lesson-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+
+    .lesson-tag.done {
+      background: var(--success-soft);
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .lesson-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .lesson-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .lesson-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preview-pill {
+      font-size: 12px;
+      background: var(--surface-soft);
+      color: #334155;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .lesson-footer {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .lesson-score-mini {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .lesson-score-mini strong {
+      color: var(--primary-dark);
+      font-size: 14px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-soft);
+      border-color: #cbd5e1;
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #99f6e4;
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: var(--primary-light);
+    }
+
+    .btn-amber {
+      background: var(--accent-soft);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .btn-amber:hover:not(:disabled) {
+      background: #fde68a;
+    }
+
+    .btn-lg {
+      padding: 13px 24px;
+      font-size: 15px;
+      border-radius: 14px;
+    }
+
+    /* Lesson Player */
+    .player-shell {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .player-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0d9488, #10b981);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .step-counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .mode-learn { background: var(--indigo-soft); color: var(--indigo); }
+    .mode-listen { background: var(--accent-soft); color: #b45309; }
+    .mode-build { background: #fce7f3; color: #be185d; }
+    .mode-speak { background: var(--primary-soft); color: var(--primary-dark); }
+
+    .target-en {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .target-ipa {
+      font-size: 16px;
+      color: var(--primary-dark);
+      font-family: "Segoe UI", Arial, sans-serif;
+      margin-bottom: 10px;
+    }
+
+    .target-zh {
+      font-size: 20px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 16px;
+    }
+
+    .tip-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      border-radius: 14px;
+      padding: 12px 15px;
+      font-size: 13.5px;
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .audio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    /* Quiz options */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: #065f46;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: #991b1b;
+    }
+
+    /* Word Builder */
+    .builder-answer {
+      min-height: 62px;
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--surface-soft);
+      margin: 16px 0;
+    }
+
+    .builder-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .word-tile {
+      padding: 9px 15px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: 0 2px 0 var(--border);
+    }
+
+    .word-tile:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .word-tile.used {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .word-tile.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    /* Voice Recording Studio */
+    .mic-panel {
+      margin-top: 18px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 18px;
+      text-align: center;
+    }
+
+    .mic-btn-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 8px 0 12px;
+    }
+
+    .mic-btn {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0d9488, #10b981);
+      color: #fff;
+      font-size: 32px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 24px rgba(13, 148, 136, 0.34);
+      position: relative;
+      z-index: 2;
+    }
+
+    .mic-btn:hover:not(:disabled) {
+      transform: scale(1.05);
+    }
+
+    .mic-btn.recording {
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      box-shadow: 0 10px 26px rgba(239, 68, 68, 0.42);
+    }
+
+    .mic-pulse {
+      position: absolute;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.28);
+      opacity: 0;
+      z-index: 1;
+    }
+
+    .mic-btn.recording + .mic-pulse {
+      animation: pulseRing 1.2s infinite ease-out;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.75; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+
+    .mic-status {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .mic-hint {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Live Wave Bars */
+    .wave-bars {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 30px;
+      margin: 10px auto 4px;
+    }
+
+    .wave-bar {
+      width: 5px;
+      height: 6px;
+      border-radius: 99px;
+      background: #cbd5e1;
+      transition: height 0.08s ease, background 0.15s ease;
+    }
+
+    .wave-bars.active .wave-bar {
+      background: #ef4444;
+    }
+
+    .live-transcript {
+      margin-top: 10px;
+      font-size: 15px;
+      color: var(--indigo);
+      font-weight: 600;
+      min-height: 24px;
+    }
+
+    /* Score Result Card */
+    .score-card {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      text-align: left;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .score-card.tier-great { border-color: #6ee7b7; background: #f0fdf4; }
+    .score-card.tier-good { border-color: #93c5fd; background: #eff6ff; }
+    .score-card.tier-ok { border-color: #fcd34d; background: #fffbeb; }
+    .score-card.tier-low { border-color: #fca5a5; background: #fef2f2; }
+
+    .score-top {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .score-ring {
+      position: relative;
+      width: 88px;
+      height: 88px;
+      flex-shrink: 0;
+    }
+
+    .score-ring svg {
+      transform: rotate(-90deg);
+      width: 88px;
+      height: 88px;
+    }
+
+    .score-ring-bg {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.24);
+      stroke-width: 8;
+    }
+
+    .score-ring-fg {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .score-ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-pct {
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .score-pct-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .score-info {
+      flex: 1;
+      min-width: 190px;
+    }
+
+    .score-grade {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .score-advice {
+      font-size: 13.5px;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .heard-line {
+      font-size: 13px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.75);
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .word-diff {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.35);
+    }
+
+    .diff-chip {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .diff-perfect { background: #dcfce7; color: #166534; }
+    .diff-close { background: #fef3c7; color: #92400e; }
+    .diff-miss { background: #fee2e2; color: #991b1b; text-decoration: underline wavy #ef4444; }
+
+    .score-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Feedback Banner */
+    .feedback-banner {
+      margin-top: 16px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .feedback-banner.ok {
+      background: var(--success-soft);
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+    }
+
+    .feedback-banner.err {
+      background: var(--danger-soft);
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .stage-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    /* Notice / Fallback Box */
+    .notice-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #475569;
+      text-align: left;
+    }
+
+    .fallback-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .text-input {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+    }
+
+    /* Speaking Studio & Phrasebook */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+      .target-en {
+        font-size: 27px;
+      }
+      .topbar-inner {
+        justify-content: center;
+      }
+    }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .phrase-list {
+      max-height: 520px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .phrase-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: var(--surface-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .phrase-item:hover {
+      border-color: #99f6e4;
+      background: var(--primary-soft);
+    }
+
+    .phrase-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .phrase-item-en {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .phrase-item-zh {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .score-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    .score-pill.high { background: var(--success-soft); color: #065f46; }
+    .score-pill.mid { background: var(--warning-soft); color: #92400e; }
+
+    /* Phrasebook Table/Cards */
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .phrasebook-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .pb-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Summary screen */
+    .summary-box {
+      text-align: center;
+      padding: 12px 6px;
+    }
+
+    .summary-trophy {
+      font-size: 62px;
+      margin-bottom: 8px;
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    .summary-stat {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+    }
+
+    .summary-stat .val {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .summary-stat .lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: 22px;
+      max-width: 520px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+      animation: fadeUp 0.2s ease;
+    }
+
+    .modal-card h3 {
+      font-size: 19px;
+      margin-bottom: 12px;
+    }
+
+    .modal-list {
+      padding-left: 18px;
+      color: #475569;
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    /* Dictionary View */
+    .dict-toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dict-search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .dict-search-wrap {
+      flex: 1;
+      min-width: 220px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .dict-search-wrap input {
+      width: 100%;
+      padding: 11px 38px 11px 38px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      background: var(--surface-soft);
+    }
+
+    .dict-search-wrap input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+    }
+
+    .dict-search-icon {
+      position: absolute;
+      left: 12px;
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .dict-clear-btn {
+      position: absolute;
+      right: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 12px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dict-clear-btn.show {
+      display: inline-flex;
+    }
+
+    .az-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .az-btn {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .az-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .az-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .dict-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dict-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .dict-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px 15px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .dict-card:hover {
+      transform: translateY(-2px);
+      border-color: #99f6e4;
+    }
+
+    .dict-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dict-word {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .dict-ipa {
+      font-size: 12.5px;
+      color: var(--primary-dark);
+      margin-top: 2px;
+    }
+
+    .pos-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      margin-right: 5px;
+      vertical-align: 1px;
+    }
+
+    .star-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      color: #94a3b8;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .star-btn.starred {
+      color: #f59e0b;
+      background: var(--accent-soft);
+      border-color: #fcd34d;
+    }
+
+    .dict-zh {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .dict-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .dict-load-more {
+      margin-top: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchTab('home')">
+        <div class="brand-logo">Aa</div>
+        <div class="brand-text">
+          <h1>轻松学英语</h1>
+          <span>零基础英语 · 开口跟读百分比评分</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="主导航">
+        <button class="nav-tab active" data-tab="home" onclick="switchTab('home')">📚 课程学习</button>
+        <button class="nav-tab" data-tab="studio" onclick="switchTab('studio')">🎙️ 口语评分室</button>
+        <button class="nav-tab" data-tab="dictionary" onclick="switchTab('dictionary')">🔤 常用词典</button>
+        <button class="nav-tab" data-tab="phrasebook" onclick="switchTab('phrasebook')">📖 短语手册</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="sfxToggleBtn" title="开关提示音效" onclick="toggleSfx()">🔊</button>
+        <button class="icon-btn" title="使用帮助与评分说明" onclick="openHelp()">❓</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="hero-title">欢迎回来，今天也开口说几句英语吧！</div>
+            <div class="hero-sub">专为零基础初学者设计：听示范、练听力、拼句子，并穿插实时录音发音评分（0%–100%）。</div>
+          </div>
+          <div class="hero-badge" id="browserSpeechBadge">🎙️ 正在检测语音支持...</div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">已完成课程</div>
+            <div class="stat-value" id="statLessons">0 / 6</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">已评测词句</div>
+            <div class="stat-value" id="statSpoken">0 个</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">平均发音准确度</div>
+            <div class="stat-value" id="statAvgScore">--%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">累计练习次数</div>
+            <div class="stat-value" id="statAttempts">0 次</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <h2>零基础闯关课程</h2>
+          <p>每课包含 5 个核心表达：学习卡片、听力选择、连词成句与 4 次开口录音评测</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-secondary" onclick="switchTab('dictionary')">🔤 逛常用词典 (<span id="homeDictCount">500+</span>词)</button>
+          <button class="btn btn-soft" onclick="switchTab('studio')">🎙️ 直接去自由录音打分</button>
+        </div>
+      </div>
+
+      <div class="lesson-grid" id="lessonGrid"></div>
+    </section>
+
+    <!-- LESSON PLAYER VIEW -->
+    <section id="view-lesson" class="view">
+      <div class="player-shell">
+        <div class="player-header">
+          <button class="btn btn-secondary" onclick="exitLesson()">← 返回课程</button>
+          <div class="progress-track">
+            <div class="progress-fill" id="lessonProgressFill"></div>
+          </div>
+          <div class="step-counter" id="lessonStepCounter">1 / 11</div>
+        </div>
+        <div class="stage-card" id="lessonStage"></div>
+      </div>
+    </section>
+
+    <!-- FREE SPEAKING STUDIO VIEW -->
+    <section id="view-studio" class="view">
+      <div class="section-head">
+        <div>
+          <h2>🎙️ 口语发音评分室</h2>
+          <p>任选课程短语，或输入任意英语句子，听示范后录音即可获得百分比发音评分与逐词诊断</p>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+        <div class="panel-card">
+          <strong style="font-size:15px;">自定义想练的英文</strong>
+          <div class="fallback-row" style="margin-top:8px; margin-bottom:14px;">
+            <input type="text" id="customEnglishInput" class="text-input en-font" placeholder="例如：I love learning English" onkeydown="if(event.key==='Enter') selectCustomPhrase()" />
+            <button class="btn btn-primary" style="padding:9px 13px;" onclick="selectCustomPhrase()">练习</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:14px;">全部课程短语 (30)</strong>
+            <span style="font-size:12px; color:var(--text-muted);">点击切换</span>
+          </div>
+          <div class="phrase-list" id="studioPhraseList"></div>
+        </div>
+
+        <div class="stage-card" id="studioStage"></div>
+      </div>
+    </section>
+
+    <!-- DICTIONARY VIEW -->
+    <section id="view-dictionary" class="view">
+      <div class="section-head">
+        <div>
+          <h2>🔤 英语高频常用词典</h2>
+          <p>精选日常最高频的英语核心词汇，支持中英文瞬时搜索、音标慢读、生词收藏与一键录音百分比打分</p>
+        </div>
+        <button class="btn btn-primary" onclick="randomDictPractice()">🎲 随机抽词录音挑战</button>
+      </div>
+
+      <div class="dict-toolbar">
+        <div class="dict-search-row">
+          <div class="dict-search-wrap">
+            <span class="dict-search-icon">🔍</span>
+            <input
+              type="text"
+              id="dictSearchInput"
+              placeholder="搜索英文或中文，例如：water、喜欢、明天、happy..."
+              oninput="onDictSearchInput()"
+            />
+            <button class="dict-clear-btn" id="dictClearBtn" onclick="clearDictSearch()" title="清空搜索">✕</button>
+          </div>
+          <button class="btn btn-amber" onclick="toggleDictStarFilter()" id="dictStarFilterBtn">⭐ 只看生词收藏 (0)</button>
+        </div>
+
+        <div class="filter-row" id="dictCategoryFilters" style="margin-bottom:0;"></div>
+        <div class="az-bar" id="dictAzBar"></div>
+      </div>
+
+      <div class="dict-meta-bar">
+        <span id="dictCountLabel">正在加载词典...</span>
+        <span style="font-size:12px;">💡 点击任意卡片的「🎙️ 录音」即可测试发音准确度（0%–100%）</span>
+      </div>
+
+      <div class="dict-grid" id="dictGrid"></div>
+      <div class="dict-load-more" id="dictLoadMoreArea"></div>
+    </section>
+
+    <!-- PHRASEBOOK VIEW -->
+    <section id="view-phrasebook" class="view">
+      <div class="section-head">
+        <div>
+          <h2>📖 初学者短语手册</h2>
+          <p>随时查音标、听标准朗读与慢速朗读，查看你每句的历史最高发音百分比</p>
+        </div>
+        <button class="btn btn-secondary" onclick="resetProgressConfirm()">🗑️ 重置学习进度</button>
+      </div>
+
+      <div class="filter-row" id="phrasebookFilters"></div>
+      <div class="phrasebook-grid" id="phrasebookGrid"></div>
+    </section>
+  </main>
+
+  <!-- HELP MODAL -->
+  <div class="modal-backdrop" id="helpModal" onclick="if(event.target===this) closeHelp()">
+    <div class="modal-card">
+      <h3>❓ 使用说明与发音评分机制</h3>
+      <ul class="modal-list">
+        <li><strong>中文主界面，零基础友好：</strong>每句英文都配有国际音标、中文释义和发音小贴士，可切换<strong>正常语速</strong>和<strong>慢速清晰（0.7x）</strong>反复听。</li>
+        <li><strong>为什么不是每题都要录音？</strong>课程采用科学混排：先看卡片听读，穿插听力选择、连词成句，以及定时出现的<strong>开口跟读</strong>，轻松不枯燥。</li>
+        <li><strong>百分比发音得分怎么算？</strong>系统通过浏览器语音识别（英语 en-US）捕捉你的发音，结合<strong>逐词匹配度、同音词宽容度、音形相似度</strong>综合计算出 <strong>0%–100%</strong> 的得分，并用颜色标出每个单词的掌握情况（绿色=准确，黄色=接近，红色=需重读）。</li>
+        <li><strong>录音听不到或无法识别怎么办？</strong>请优先使用最新版 <strong>Chrome</strong> 或 <strong>Edge</strong> 浏览器，并在浏览器弹窗中点击<strong>“允许使用麦克风”</strong>。如果当前浏览器不支持语音识别，页面下方也提供<strong>输入自测</strong>以便体验评分。</li>
+      </ul>
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="btn btn-primary" onclick="closeHelp()">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. CURRICULUM DATA (6 Beginner Lessons, 30 Core Phrases)
+    // =========================================================
+    const LESSONS = [
+      {
+        id: "greetings",
+        title: "第1课：你好与问候",
+        subtitle: "学会最常用的打招呼与礼貌用语",
+        level: "零基础入门",
+        icon: "👋",
+        phrases: [
+          {
+            id: "g1",
+            en: "Hello",
+            ipa: "/həˈloʊ/",
+            zh: "你好",
+            tip: "重音在第二个音节 lo，结尾嘴唇自然收圆，语气温和自然。"
+          },
+          {
+            id: "g2",
+            en: "Good morning",
+            ipa: "/ɡʊd ˈmɔːrnɪŋ/",
+            zh: "早上好",
+            tip: "Good 结尾的 d 轻轻带过即可，morning 尾音 ng 用鼻音发声。"
+          },
+          {
+            id: "g3",
+            en: "How are you",
+            ipa: "/haʊ ɑːr juː/",
+            zh: "你好吗？",
+            tip: "三个词可以自然连在一起读，句尾语调微微上扬显得更友好。"
+          },
+          {
+            id: "g4",
+            en: "Thank you",
+            ipa: "/θæŋk juː/",
+            zh: "谢谢你",
+            tip: "重点注意 th：舌尖轻轻放在上下牙齿之间吹气，不要读成中文的 s。"
+          },
+          {
+            id: "g5",
+            en: "Nice to meet you",
+            ipa: "/naɪs tuː miːt juː/",
+            zh: "很高兴认识你",
+            tip: "meet 的元音要发饱满，日常口语中 meet you 可以自然连读。"
+          }
+        ]
+      },
+      {
+        id: "intro",
+        title: "第2课：自我介绍",
+        subtitle: "介绍自己、礼貌搭话与表达歉意",
+        level: "零基础入门",
+        icon: "🙂",
+        phrases: [
+          {
+            id: "i1",
+            en: "My name is Anna",
+            ipa: "/maɪ neɪm ɪz ˈænə/",
+            zh: "我叫安娜",
+            tip: "name 结尾一定要闭紧双唇发 m 音，不要吞掉尾音。"
+          },
+          {
+            id: "i2",
+            en: "I am from China",
+            ipa: "/aɪ æm frəm ˈtʃaɪnə/",
+            zh: "我来自中国",
+            tip: "China 重音在第一个音节，读作清晰饱满的“柴纳”。"
+          },
+          {
+            id: "i3",
+            en: "Excuse me",
+            ipa: "/ɪkˈskjuːz miː/",
+            zh: "打扰一下 / 请问",
+            tip: "向陌生人问路或借过时最地道、最有礼貌的开场白。"
+          },
+          {
+            id: "i4",
+            en: "I am sorry",
+            ipa: "/aɪ æm ˈsɒri/",
+            zh: "对不起",
+            tip: "sorry 中间的 r 需要轻微卷舌，语速放慢更显真诚。"
+          },
+          {
+            id: "i5",
+            en: "I am a beginner",
+            ipa: "/aɪ æm ə bɪˈɡɪnər/",
+            zh: "我是初学者",
+            tip: "beginner 重音在中间的 gi，非常适合告诉对方你刚开始学英语。"
+          }
+        ]
+      },
+      {
+        id: "shopping",
+        title: "第3课：数字与购物",
+        subtitle: "基础数字、询价与买单表达",
+        level: "基础必备",
+        icon: "🛍️",
+        phrases: [
+          {
+            id: "s1",
+            en: "One two three",
+            ipa: "/wʌn tuː θriː/",
+            zh: "一、二、三",
+            tip: "three 开头的 th 记得舌尖轻咬吹气，不要读成 tree（树）。"
+          },
+          {
+            id: "s2",
+            en: "How much is this",
+            ipa: "/haʊ mʌtʃ ɪz ðɪs/",
+            zh: "这个多少钱？",
+            tip: "购物万能问价句！this 的 th 要轻咬舌尖并让声带震动。"
+          },
+          {
+            id: "s3",
+            en: "It is ten dollars",
+            ipa: "/ɪt ɪz ten ˈdɒlərz/",
+            zh: "价格是十美元",
+            tip: "ten 结尾发清晰的鼻音 n，dollars 结尾有轻微的 z 音。"
+          },
+          {
+            id: "s4",
+            en: "Too expensive",
+            ipa: "/tuː ɪkˈspensɪv/",
+            zh: "太贵了",
+            tip: "expensive 重音在 spen，结尾的 v 要上齿轻触下唇发声。"
+          },
+          {
+            id: "s5",
+            en: "I will take it",
+            ipa: "/aɪ wɪl teɪk ɪt/",
+            zh: "我要买这个",
+            tip: "在国外买东西决定购买时直接说这句，take it 可以自然连读。"
+          }
+        ]
+      },
+      {
+        id: "food",
+        title: "第4课：点餐与美食",
+        subtitle: "餐厅点水、点咖啡、夸美食与结账",
+        level: "基础必备",
+        icon: "🍽️",
+        phrases: [
+          {
+            id: "f1",
+            en: "Water please",
+            ipa: "/ˈwɔːtər pliːz/",
+            zh: "请给我水",
+            tip: "please 结尾发浊辅音 z，在简单词后加上 please 立刻变礼貌。"
+          },
+          {
+            id: "f2",
+            en: "I would like coffee",
+            ipa: "/aɪ wʊd laɪk ˈkɒfi/",
+            zh: "我想要咖啡",
+            tip: "I would like 比 I want 更客气，后面可以换成任何食物名字。"
+          },
+          {
+            id: "f3",
+            en: "This is delicious",
+            ipa: "/ðɪs ɪz dɪˈlɪʃəs/",
+            zh: "这太好吃了",
+            tip: "delicious 重音在 li，读的时候带着开心赞美的语气。"
+          },
+          {
+            id: "f4",
+            en: "Can I have the menu",
+            ipa: "/kæn aɪ hæv ðə ˈmenjuː/",
+            zh: "可以给我菜单吗？",
+            tip: "menu 读作“门纽”，问句结尾语调轻轻上扬。"
+          },
+          {
+            id: "f5",
+            en: "Check please",
+            ipa: "/tʃek pliːz/",
+            zh: "请买单",
+            tip: "餐厅结账最简单实用的高频短句，轻松记住。"
+          }
+        ]
+      },
+      {
+        id: "travel",
+        title: "第5课：出行与问路",
+        subtitle: "找洗手间、辨别方向与寻求帮助",
+        level: "实用场景",
+        icon: "🗺️",
+        phrases: [
+          {
+            id: "t1",
+            en: "Where is the restroom",
+            ipa: "/wer ɪz ðə ˈrestruːm/",
+            zh: "洗手间在哪里？",
+            tip: "restroom 是美式最常用的礼貌说法，where 开头嘴巴先收圆。"
+          },
+          {
+            id: "t2",
+            en: "Turn left",
+            ipa: "/tɜːrn left/",
+            zh: "向左转",
+            tip: "left 里的 f 要上齿轻咬下唇吹气，结尾 t 轻读。"
+          },
+          {
+            id: "t3",
+            en: "Turn right",
+            ipa: "/tɜːrn raɪt/",
+            zh: "向右转",
+            tip: "right 开头的 r 要卷舌并微微噘嘴，不要读成 light。"
+          },
+          {
+            id: "t4",
+            en: "Go straight",
+            ipa: "/ɡoʊ streɪt/",
+            zh: "一直往前走",
+            tip: "straight 中间的 gh 不发音，直接读作清晰干脆的 streit。"
+          },
+          {
+            id: "t5",
+            en: "I need help",
+            ipa: "/aɪ niːd help/",
+            zh: "我需要帮助",
+            tip: "help 里的 l 发音时舌尖轻抵上齿龈，紧急时刻非常有用。"
+          }
+        ]
+      },
+      {
+        id: "daily",
+        title: "第6课：日常交流",
+        subtitle: "听不懂怎么办、回应他人与告别祝福",
+        level: "实用场景",
+        icon: "💬",
+        phrases: [
+          {
+            id: "d1",
+            en: "I do not understand",
+            ipa: "/aɪ duː nɒt ˌʌndərˈstænd/",
+            zh: "我不明白",
+            tip: "understand 重音在最后的 stand，听不懂时大胆说出来没关系！"
+          },
+          {
+            id: "d2",
+            en: "Please speak slowly",
+            ipa: "/pliːz spiːk ˈsloʊli/",
+            zh: "请说慢一点",
+            tip: "slowly 里的 ow 发饱满的“欧”音，让对方放慢语速的神句。"
+          },
+          {
+            id: "d3",
+            en: "No problem",
+            ipa: "/noʊ ˈprɒbləm/",
+            zh: "没问题 / 不客气",
+            tip: "problem 重音在第一音节 prob，日常对话出场率极高。"
+          },
+          {
+            id: "d4",
+            en: "See you tomorrow",
+            ipa: "/siː juː təˈmɒroʊ/",
+            zh: "明天见",
+            tip: "tomorrow 重音在中间的 mo，轻松自然地跟朋友道别。"
+          },
+          {
+            id: "d5",
+            en: "Have a nice day",
+            ipa: "/hæv ə naɪs deɪ/",
+            zh: "祝你今天愉快",
+            tip: "have a 可以连读成“海瓦”，结尾送祝福特别拉好感。"
+          }
+        ]
+      }
+    ];
+
+    const ALL_PHRASES = LESSONS.flatMap(lesson =>
+      lesson.phrases.map(p => ({ ...p, lessonId: lesson.id, lessonTitle: lesson.title }))
+    );
+
+    // =========================================================
+    // 1B. COMMON WORDS DICTIONARY (~550+ HIGH-FREQUENCY WORDS)
+    // Format: [en, ipa, pos, zh]
+    // =========================================================
+    const DICTIONARY_CATEGORIES = [
+      { id: "all", label: "全部词汇", icon: "🌐" },
+      { id: "core", label: "代词与基础", icon: "🔑" },
+      { id: "verb", label: "高频动词", icon: "⚡" },
+      { id: "adj", label: "形容词与副词", icon: "✨" },
+      { id: "num", label: "数字与时间", icon: "⏰" },
+      { id: "people", label: "人物与家庭", icon: "👨‍👩‍👧" },
+      { id: "food", label: "饮食与餐具", icon: "🍎" },
+      { id: "home", label: "生活与家居", icon: "🏠" },
+      { id: "place", label: "地点与出行", icon: "🚌" },
+      { id: "body", label: "身体与健康", icon: "💪" },
+      { id: "nature", label: "自然与动物", icon: "🌿" },
+      { id: "prep", label: "介词与连词", icon: "🔗" }
+    ];
+
+    const DICTIONARY_BY_CAT = {
+      core: [
+        ["I", "/aɪ/", "代", "我"],
+        ["you", "/juː/", "代", "你；你们"],
+        ["he", "/hiː/", "代", "他"],
+        ["she", "/ʃiː/", "代", "她"],
+        ["it", "/ɪt/", "代", "它"],
+        ["we", "/wiː/", "代", "我们"],
+        ["they", "/ðeɪ/", "代", "他们；它们"],
+        ["me", "/miː/", "代", "我（宾格）"],
+        ["him", "/hɪm/", "代", "他（宾格）"],
+        ["her", "/hɜːr/", "代", "她；她的"],
+        ["us", "/ʌs/", "代", "我们（宾格）"],
+        ["them", "/ðem/", "代", "他们（宾格）"],
+        ["my", "/maɪ/", "代", "我的"],
+        ["your", "/jʊr/", "代", "你的；你们的"],
+        ["his", "/hɪz/", "代", "他的"],
+        ["its", "/ɪts/", "代", "它的"],
+        ["our", "/ˈaʊər/", "代", "我们的"],
+        ["their", "/ðer/", "代", "他们的"],
+        ["myself", "/maɪˈself/", "代", "我自己"],
+        ["yourself", "/jʊrˈself/", "代", "你自己"],
+        ["this", "/ðɪs/", "代", "这个"],
+        ["that", "/ðæt/", "代", "那个"],
+        ["these", "/ðiːz/", "代", "这些"],
+        ["those", "/ðoʊz/", "代", "那些"],
+        ["who", "/huː/", "代", "谁"],
+        ["what", "/wɒt/", "代", "什么"],
+        ["where", "/wer/", "副", "在哪里"],
+        ["when", "/wen/", "副", "什么时候"],
+        ["why", "/waɪ/", "副", "为什么"],
+        ["how", "/haʊ/", "副", "怎么样；如何"],
+        ["which", "/wɪtʃ/", "代", "哪一个"],
+        ["whose", "/huːz/", "代", "谁的"],
+        ["the", "/ðə/", "冠", "这；那（定冠词）"],
+        ["a", "/ə/", "冠", "一个（辅音前）"],
+        ["an", "/æn/", "冠", "一个（元音前）"],
+        ["yes", "/jes/", "感", "是的；对"],
+        ["no", "/noʊ/", "感", "不；没有"],
+        ["not", "/nɒt/", "副", "不；不是"],
+        ["please", "/pliːz/", "感", "请"],
+        ["thank", "/θæŋk/", "动", "感谢"],
+        ["sorry", "/ˈsɒri/", "形", "对不起；抱歉"],
+        ["hello", "/həˈloʊ/", "感", "你好"],
+        ["hi", "/haɪ/", "感", "嗨；你好"],
+        ["goodbye", "/ˌɡʊdˈbaɪ/", "感", "再见"],
+        ["bye", "/baɪ/", "感", "拜拜"],
+        ["okay", "/oʊˈkeɪ/", "感", "好的；行"],
+        ["welcome", "/ˈwelkəm/", "感", "欢迎"],
+        ["all", "/ɔːl/", "代", "全部；所有"],
+        ["some", "/sʌm/", "代", "一些"],
+        ["any", "/ˈeni/", "代", "任何；一些"],
+        ["many", "/ˈmeni/", "形", "许多（可数）"],
+        ["much", "/mʌtʃ/", "形", "许多（不可数）"],
+        ["few", "/fjuː/", "形", "很少；几个"],
+        ["little", "/ˈlɪtəl/", "形", "一点；小的"],
+        ["more", "/mɔːr/", "形", "更多"],
+        ["most", "/moʊst/", "形", "最多；大多数"],
+        ["other", "/ˈʌðər/", "形", "其他的"],
+        ["another", "/əˈnʌðər/", "代", "另一个"],
+        ["same", "/seɪm/", "形", "相同的"],
+        ["different", "/ˈdɪfrənt/", "形", "不同的"],
+        ["both", "/boʊθ/", "代", "两者都"],
+        ["each", "/iːtʃ/", "代", "每一个"],
+        ["every", "/ˈevri/", "形", "每个"],
+        ["everyone", "/ˈevriwʌn/", "代", "每个人；大家"],
+        ["everything", "/ˈevriθɪŋ/", "代", "一切；每件事"],
+        ["someone", "/ˈsʌmwʌn/", "代", "某人"],
+        ["something", "/ˈsʌmθɪŋ/", "代", "某事；某物"],
+        ["nothing", "/ˈnʌθɪŋ/", "代", "没有什么"],
+        ["nobody", "/ˈnoʊbɒdi/", "代", "没有人"],
+        ["here", "/hɪr/", "副", "这里"],
+        ["there", "/ðer/", "副", "那里"],
+        ["very", "/ˈveri/", "副", "非常"],
+        ["too", "/tuː/", "副", "也；太"],
+        ["also", "/ˈɔːlsoʊ/", "副", "也；而且"],
+        ["only", "/ˈoʊnli/", "副", "只；仅仅"],
+        ["just", "/dʒʌst/", "副", "刚刚；只是"],
+        ["really", "/ˈriːəli/", "副", "真的；确实"],
+        ["maybe", "/ˈmeɪbi/", "副", "也许；可能"],
+        ["perhaps", "/pərˈhæps/", "副", "可能；大概"],
+        ["enough", "/ɪˈnʌf/", "形", "足够的"],
+        ["such", "/sʌtʃ/", "形", "这样的；如此的"]
+      ],
+      verb: [
+        ["be", "/biː/", "动", "是；存在"],
+        ["have", "/hæv/", "动", "有；吃；喝"],
+        ["do", "/duː/", "动", "做；干"],
+        ["say", "/seɪ/", "动", "说"],
+        ["go", "/ɡoʊ/", "动", "去；走"],
+        ["get", "/ɡet/", "动", "得到；变得"],
+        ["make", "/meɪk/", "动", "制作；使"],
+        ["know", "/noʊ/", "动", "知道；认识"],
+        ["think", "/θɪŋk/", "动", "思考；认为"],
+        ["take", "/teɪk/", "动", "拿；花费；乘坐"],
+        ["see", "/siː/", "动", "看见；明白"],
+        ["come", "/kʌm/", "动", "来；到达"],
+        ["want", "/wɒnt/", "动", "想要"],
+        ["look", "/lʊk/", "动", "看；看起来"],
+        ["use", "/juːz/", "动", "使用"],
+        ["find", "/faɪnd/", "动", "找到；发现"],
+        ["give", "/ɡɪv/", "动", "给；给予"],
+        ["tell", "/tel/", "动", "告诉；讲述"],
+        ["work", "/wɜːrk/", "动", "工作；运转"],
+        ["call", "/kɔːl/", "动", "打电话；称呼"],
+        ["try", "/traɪ/", "动", "尝试；努力"],
+        ["ask", "/æsk/", "动", "问；请求"],
+        ["need", "/niːd/", "动", "需要"],
+        ["feel", "/fiːl/", "动", "感觉；觉得"],
+        ["become", "/bɪˈkʌm/", "动", "成为；变成"],
+        ["leave", "/liːv/", "动", "离开；留下"],
+        ["put", "/pʊt/", "动", "放；放置"],
+        ["mean", "/miːn/", "动", "意思是；打算"],
+        ["keep", "/kiːp/", "动", "保持；保留"],
+        ["let", "/let/", "动", "让；允许"],
+        ["begin", "/bɪˈɡɪn/", "动", "开始"],
+        ["seem", "/siːm/", "动", "似乎；好像"],
+        ["help", "/help/", "动", "帮助"],
+        ["talk", "/tɔːk/", "动", "谈话；交谈"],
+        ["turn", "/tɜːrn/", "动", "转弯；变成"],
+        ["start", "/stɑːrt/", "动", "开始；出发"],
+        ["show", "/ʃoʊ/", "动", "展示；给……看"],
+        ["hear", "/hɪr/", "动", "听见；听说"],
+        ["play", "/pleɪ/", "动", "玩；演奏；播放"],
+        ["run", "/rʌn/", "动", "跑；经营"],
+        ["move", "/muːv/", "动", "移动；搬家"],
+        ["like", "/laɪk/", "动", "喜欢"],
+        ["live", "/lɪv/", "动", "居住；生活"],
+        ["believe", "/bɪˈliːv/", "动", "相信"],
+        ["hold", "/hoʊld/", "动", "握住；举行"],
+        ["bring", "/brɪŋ/", "动", "带来"],
+        ["happen", "/ˈhæpən/", "动", "发生"],
+        ["write", "/raɪt/", "动", "写；写作"],
+        ["sit", "/sɪt/", "动", "坐"],
+        ["stand", "/stænd/", "动", "站立"],
+        ["lose", "/luːz/", "动", "丢失；输掉"],
+        ["pay", "/peɪ/", "动", "付款；支付"],
+        ["meet", "/miːt/", "动", "遇见；见面"],
+        ["include", "/ɪnˈkluːd/", "动", "包括；包含"],
+        ["continue", "/kənˈtɪnjuː/", "动", "继续"],
+        ["set", "/set/", "动", "设置；摆放"],
+        ["learn", "/lɜːrn/", "动", "学习"],
+        ["change", "/tʃeɪndʒ/", "动", "改变；换"],
+        ["lead", "/liːd/", "动", "带领；引导"],
+        ["understand", "/ˌʌndərˈstænd/", "动", "理解；明白"],
+        ["watch", "/wɒtʃ/", "动", "观看；注视"],
+        ["follow", "/ˈfɒloʊ/", "动", "跟随；关注"],
+        ["stop", "/stɒp/", "动", "停止；停下"],
+        ["create", "/kriˈeɪt/", "动", "创造；创建"],
+        ["speak", "/spiːk/", "动", "说（语言）；讲话"],
+        ["read", "/riːd/", "动", "阅读；读"],
+        ["allow", "/əˈlaʊ/", "动", "允许"],
+        ["add", "/æd/", "动", "添加；相加"],
+        ["spend", "/spend/", "动", "花费（时间/钱）"],
+        ["grow", "/ɡroʊ/", "动", "成长；种植"],
+        ["open", "/ˈoʊpən/", "动", "打开"],
+        ["walk", "/wɔːk/", "动", "走路；散步"],
+        ["win", "/wɪn/", "动", "赢得；获胜"],
+        ["offer", "/ˈɔːfər/", "动", "提供；提议"],
+        ["remember", "/rɪˈmembər/", "动", "记得；记住"],
+        ["love", "/lʌv/", "动", "爱；非常喜欢"],
+        ["buy", "/baɪ/", "动", "买"],
+        ["sell", "/sel/", "动", "卖；出售"],
+        ["wait", "/weɪt/", "动", "等待"],
+        ["serve", "/sɜːrv/", "动", "服务；端上"],
+        ["die", "/daɪ/", "动", "死亡"],
+        ["send", "/send/", "动", "发送；寄"],
+        ["expect", "/ɪkˈspekt/", "动", "期待；预料"],
+        ["build", "/bɪld/", "动", "建造；建立"],
+        ["stay", "/steɪ/", "动", "停留；待着"],
+        ["fall", "/fɔːl/", "动", "摔倒；落下"],
+        ["cut", "/kʌt/", "动", "切；剪"],
+        ["reach", "/riːtʃ/", "动", "到达；伸手够"],
+        ["eat", "/iːt/", "动", "吃"],
+        ["drink", "/drɪŋk/", "动", "喝"],
+        ["sleep", "/sliːp/", "动", "睡觉"],
+        ["wake", "/weɪk/", "动", "醒来；叫醒"],
+        ["wash", "/wɒʃ/", "动", "洗"],
+        ["cook", "/kʊk/", "动", "做饭；烹饪"],
+        ["drive", "/draɪv/", "动", "开车；驾驶"],
+        ["ride", "/raɪd/", "动", "骑（车/马）"],
+        ["fly", "/flaɪ/", "动", "飞；坐飞机"],
+        ["swim", "/swɪm/", "动", "游泳"],
+        ["sing", "/sɪŋ/", "动", "唱歌"],
+        ["dance", "/dæns/", "动", "跳舞"],
+        ["draw", "/drɔː/", "动", "画画"],
+        ["laugh", "/læf/", "动", "大笑"],
+        ["smile", "/smaɪl/", "动", "微笑"],
+        ["cry", "/kraɪ/", "动", "哭泣；喊叫"],
+        ["listen", "/ˈlɪsən/", "动", "倾听；听"],
+        ["study", "/ˈstʌdi/", "动", "学习；研究"],
+        ["teach", "/tiːtʃ/", "动", "教；教授"],
+        ["clean", "/kliːn/", "动", "打扫；清洁"],
+        ["close", "/kloʊz/", "动", "关闭"],
+        ["push", "/pʊʃ/", "动", "推"],
+        ["pull", "/pʊl/", "动", "拉"],
+        ["carry", "/ˈkæri/", "动", "搬运；携带"],
+        ["wear", "/wer/", "动", "穿；戴"],
+        ["choose", "/tʃuːz/", "动", "选择"],
+        ["decide", "/dɪˈsaɪd/", "动", "决定"],
+        ["forget", "/fərˈɡet/", "动", "忘记"],
+        ["hope", "/hoʊp/", "动", "希望"],
+        ["wish", "/wɪʃ/", "动", "祝愿；希望"],
+        ["plan", "/plæn/", "动", "计划"],
+        ["travel", "/ˈtrævəl/", "动", "旅行"],
+        ["visit", "/ˈvɪzɪt/", "动", "拜访；参观"],
+        ["borrow", "/ˈbɒroʊ/", "动", "借入"],
+        ["lend", "/lend/", "动", "借出"],
+        ["check", "/tʃek/", "动", "检查；核对"],
+        ["fix", "/fɪks/", "动", "修理；解决"],
+        ["save", "/seɪv/", "动", "保存；省钱；拯救"],
+        ["share", "/ʃer/", "动", "分享"],
+        ["enjoy", "/ɪnˈdʒɔɪ/", "动", "享受；喜欢"],
+        ["finish", "/ˈfɪnɪʃ/", "动", "完成；结束"],
+        ["practice", "/ˈpræktɪs/", "动", "练习"],
+        ["repeat", "/rɪˈpiːt/", "动", "重复"],
+        ["answer", "/ˈænsər/", "动", "回答"],
+        ["agree", "/əˈɡriː/", "动", "同意"],
+        ["break", "/breɪk/", "动", "打破；休息"],
+        ["catch", "/kætʃ/", "动", "抓住；赶上"],
+        ["throw", "/θroʊ/", "动", "扔；投掷"],
+        ["touch", "/tʌtʃ/", "动", "触摸"],
+        ["jump", "/dʒʌmp/", "动", "跳"],
+        ["climb", "/klaɪm/", "动", "爬；攀登"],
+        ["arrive", "/əˈraɪv/", "动", "到达"],
+        ["return", "/rɪˈtɜːrn/", "动", "返回；归还"],
+        ["order", "/ˈɔːrdər/", "动", "点餐；订购"],
+        ["can", "/kæn/", "助", "能；可以"],
+        ["will", "/wɪl/", "助", "将要；愿意"],
+        ["would", "/wʊd/", "助", "将会；想要"],
+        ["should", "/ʃʊd/", "助", "应该"],
+        ["must", "/mʌst/", "助", "必须"],
+        ["may", "/meɪ/", "助", "可以；也许"],
+        ["might", "/maɪt/", "助", "可能"]
+      ],
+      adj: [
+        ["good", "/ɡʊd/", "形", "好的"],
+        ["bad", "/bæd/", "形", "坏的；糟糕的"],
+        ["big", "/bɪɡ/", "形", "大的"],
+        ["small", "/smɔːl/", "形", "小的"],
+        ["large", "/lɑːrdʒ/", "形", "大的；宽广的"],
+        ["long", "/lɔːŋ/", "形", "长的"],
+        ["short", "/ʃɔːrt/", "形", "短的；矮的"],
+        ["tall", "/tɔːl/", "形", "高的（人/树）"],
+        ["high", "/haɪ/", "形", "高的"],
+        ["low", "/loʊ/", "形", "低的"],
+        ["new", "/njuː/", "形", "新的"],
+        ["old", "/oʊld/", "形", "老的；旧的"],
+        ["young", "/jʌŋ/", "形", "年轻的"],
+        ["hot", "/hɒt/", "形", "热的；辣的"],
+        ["cold", "/koʊld/", "形", "冷的"],
+        ["warm", "/wɔːrm/", "形", "温暖的"],
+        ["cool", "/kuːl/", "形", "凉爽的；酷的"],
+        ["fast", "/fæst/", "形", "快的"],
+        ["quick", "/kwɪk/", "形", "迅速的"],
+        ["slow", "/sloʊ/", "形", "慢的"],
+        ["early", "/ˈɜːrli/", "形", "早的"],
+        ["late", "/leɪt/", "形", "晚的；迟到的"],
+        ["easy", "/ˈiːzi/", "形", "容易的；简单的"],
+        ["hard", "/hɑːrd/", "形", "困难的；硬的"],
+        ["difficult", "/ˈdɪfɪkəlt/", "形", "困难的"],
+        ["simple", "/ˈsɪmpəl/", "形", "简单的"],
+        ["right", "/raɪt/", "形", "正确的；右边的"],
+        ["wrong", "/rɔːŋ/", "形", "错误的"],
+        ["true", "/truː/", "形", "真实的；对的"],
+        ["false", "/fɔːls/", "形", "假的；错的"],
+        ["happy", "/ˈhæpi/", "形", "开心的；幸福的"],
+        ["glad", "/ɡlæd/", "形", "高兴的"],
+        ["sad", "/sæd/", "形", "伤心的；难过的"],
+        ["angry", "/ˈæŋɡri/", "形", "生气的"],
+        ["tired", "/ˈtaɪərd/", "形", "累的；疲倦的"],
+        ["hungry", "/ˈhʌŋɡri/", "形", "饿的"],
+        ["thirsty", "/ˈθɜːrsti/", "形", "口渴的"],
+        ["full", "/fʊl/", "形", "满的；吃饱的"],
+        ["empty", "/ˈempti/", "形", "空的"],
+        ["busy", "/ˈbɪzi/", "形", "忙碌的"],
+        ["free", "/friː/", "形", "空闲的；免费的"],
+        ["rich", "/rɪtʃ/", "形", "富有的"],
+        ["poor", "/pʊr/", "形", "贫穷的；可怜的"],
+        ["cheap", "/tʃiːp/", "形", "便宜的"],
+        ["expensive", "/ɪkˈspensɪv/", "形", "昂贵的"],
+        ["dirty", "/ˈdɜːrti/", "形", "脏的"],
+        ["dry", "/draɪ/", "形", "干的；干燥的"],
+        ["wet", "/wet/", "形", "湿的"],
+        ["heavy", "/ˈhevi/", "形", "重的"],
+        ["dark", "/dɑːrk/", "形", "黑暗的；深色的"],
+        ["bright", "/braɪt/", "形", "明亮的；聪明的"],
+        ["loud", "/laʊd/", "形", "大声的；响亮的"],
+        ["quiet", "/ˈkwaɪət/", "形", "安静的"],
+        ["strong", "/strɔːŋ/", "形", "强壮的；强烈的"],
+        ["weak", "/wiːk/", "形", "虚弱的；薄弱的"],
+        ["soft", "/sɔːft/", "形", "柔软的；轻柔的"],
+        ["sweet", "/swiːt/", "形", "甜的；可爱的"],
+        ["sour", "/ˈsaʊər/", "形", "酸的"],
+        ["spicy", "/ˈspaɪsi/", "形", "辣的"],
+        ["salty", "/ˈsɔːlti/", "形", "咸的"],
+        ["delicious", "/dɪˈlɪʃəs/", "形", "美味的；好吃的"],
+        ["fresh", "/freʃ/", "形", "新鲜的"],
+        ["nice", "/naɪs/", "形", "美好的；友善的"],
+        ["kind", "/kaɪnd/", "形", "善良的；体贴的"],
+        ["friendly", "/ˈfrendli/", "形", "友好的"],
+        ["funny", "/ˈfʌni/", "形", "有趣的；好笑的"],
+        ["cute", "/kjuːt/", "形", "可爱的"],
+        ["beautiful", "/ˈbjuːtɪfəl/", "形", "美丽的"],
+        ["pretty", "/ˈprɪti/", "形", "漂亮的；相当"],
+        ["handsome", "/ˈhænsəm/", "形", "英俊的；帅气的"],
+        ["smart", "/smɑːrt/", "形", "聪明的；智能的"],
+        ["clever", "/ˈklevər/", "形", "聪明的；机灵的"],
+        ["brave", "/breɪv/", "形", "勇敢的"],
+        ["careful", "/ˈkerfəl/", "形", "小心的；仔细的"],
+        ["safe", "/seɪf/", "形", "安全的"],
+        ["dangerous", "/ˈdeɪndʒərəs/", "形", "危险的"],
+        ["healthy", "/ˈhelθi/", "形", "健康的"],
+        ["sick", "/sɪk/", "形", "生病的"],
+        ["fine", "/faɪn/", "形", "好的；晴朗的"],
+        ["great", "/ɡreɪt/", "形", "极好的；伟大的"],
+        ["wonderful", "/ˈwʌndərfəl/", "形", "精彩的；美妙的"],
+        ["amazing", "/əˈmeɪzɪŋ/", "形", "令人惊叹的"],
+        ["interesting", "/ˈɪntrəstɪŋ/", "形", "有趣的"],
+        ["boring", "/ˈbɔːrɪŋ/", "形", "无聊的"],
+        ["important", "/ɪmˈpɔːrtənt/", "形", "重要的"],
+        ["famous", "/ˈfeɪməs/", "形", "著名的"],
+        ["popular", "/ˈpɒpjələr/", "形", "受欢迎的；流行的"],
+        ["ready", "/ˈredi/", "形", "准备好的"],
+        ["sure", "/ʃʊr/", "形", "确信的；当然"],
+        ["afraid", "/əˈfreɪd/", "形", "害怕的；担心的"],
+        ["excited", "/ɪkˈsaɪtɪd/", "形", "兴奋的；激动的"],
+        ["surprised", "/sərˈpraɪzd/", "形", "惊讶的"],
+        ["polite", "/pəˈlaɪt/", "形", "有礼貌的"],
+        ["real", "/riːəl/", "形", "真实的"],
+        ["clear", "/klɪr/", "形", "清楚的；晴朗的"],
+        ["special", "/ˈspeʃəl/", "形", "特别的"],
+        ["possible", "/ˈpɒsəbəl/", "形", "可能的"],
+        ["useful", "/ˈjuːsfəl/", "形", "有用的"],
+        ["near", "/nɪr/", "形", "近的"],
+        ["far", "/fɑːr/", "形", "远的"],
+        ["always", "/ˈɔːlweɪz/", "副", "总是；一直"],
+        ["usually", "/ˈjuːʒuəli/", "副", "通常"],
+        ["often", "/ˈɔːfən/", "副", "经常"],
+        ["sometimes", "/ˈsʌmtaɪmz/", "副", "有时"],
+        ["never", "/ˈnevər/", "副", "从不"],
+        ["already", "/ɔːlˈredi/", "副", "已经"],
+        ["still", "/stɪl/", "副", "仍然；还是"],
+        ["yet", "/jet/", "副", "还（未）；已经"],
+        ["soon", "/suːn/", "副", "很快；不久"],
+        ["now", "/naʊ/", "副", "现在"],
+        ["then", "/ðen/", "副", "那时；然后"],
+        ["again", "/əˈɡen/", "副", "再一次；又"],
+        ["together", "/təˈɡeðər/", "副", "一起"],
+        ["alone", "/əˈloʊn/", "副", "独自；单独"],
+        ["slowly", "/ˈsloʊli/", "副", "慢慢地"],
+        ["quickly", "/ˈkwɪkli/", "副", "迅速地"],
+        ["well", "/wel/", "副", "好地；顺利地"]
+      ],
+      num: [
+        ["zero", "/ˈzɪroʊ/", "数", "零 (0)"],
+        ["one", "/wʌn/", "数", "一 (1)"],
+        ["two", "/tuː/", "数", "二 (2)"],
+        ["three", "/θriː/", "数", "三 (3)"],
+        ["four", "/fɔːr/", "数", "四 (4)"],
+        ["five", "/faɪv/", "数", "五 (5)"],
+        ["six", "/sɪks/", "数", "六 (6)"],
+        ["seven", "/ˈsevən/", "数", "七 (7)"],
+        ["eight", "/eɪt/", "数", "八 (8)"],
+        ["nine", "/naɪn/", "数", "九 (9)"],
+        ["ten", "/ten/", "数", "十 (10)"],
+        ["eleven", "/ɪˈlevən/", "数", "十一 (11)"],
+        ["twelve", "/twelv/", "数", "十二 (12)"],
+        ["thirteen", "/ˌθɜːrˈtiːn/", "数", "十三 (13)"],
+        ["fourteen", "/ˌfɔːrˈtiːn/", "数", "十四 (14)"],
+        ["fifteen", "/ˌfɪfˈtiːn/", "数", "十五 (15)"],
+        ["sixteen", "/ˌsɪksˈtiːn/", "数", "十六 (16)"],
+        ["seventeen", "/ˌsevənˈtiːn/", "数", "十七 (17)"],
+        ["eighteen", "/ˌeɪˈtiːn/", "数", "十八 (18)"],
+        ["nineteen", "/ˌnaɪnˈtiːn/", "数", "十九 (19)"],
+        ["twenty", "/ˈtwenti/", "数", "二十 (20)"],
+        ["thirty", "/ˈθɜːrti/", "数", "三十 (30)"],
+        ["forty", "/ˈfɔːrti/", "数", "四十 (40)"],
+        ["fifty", "/ˈfɪfti/", "数", "五十 (50)"],
+        ["sixty", "/ˈsɪksti/", "数", "六十 (60)"],
+        ["seventy", "/ˈsevənti/", "数", "七十 (70)"],
+        ["eighty", "/ˈeɪti/", "数", "八十 (80)"],
+        ["ninety", "/ˈnaɪnti/", "数", "九十 (90)"],
+        ["hundred", "/ˈhʌndrəd/", "数", "百 (100)"],
+        ["thousand", "/ˈθaʊzənd/", "数", "千 (1000)"],
+        ["million", "/ˈmɪljən/", "数", "百万"],
+        ["first", "/fɜːrst/", "数", "第一"],
+        ["second", "/ˈsekənd/", "数", "第二；秒"],
+        ["third", "/θɜːrd/", "数", "第三"],
+        ["half", "/hæf/", "名", "一半"],
+        ["time", "/taɪm/", "名", "时间；次数"],
+        ["minute", "/ˈmɪnɪt/", "名", "分钟"],
+        ["hour", "/ˈaʊər/", "名", "小时"],
+        ["day", "/deɪ/", "名", "天；白天"],
+        ["week", "/wiːk/", "名", "星期；周"],
+        ["month", "/mʌnθ/", "名", "月；月份"],
+        ["year", "/jɪr/", "名", "年；年份"],
+        ["today", "/təˈdeɪ/", "名", "今天"],
+        ["tomorrow", "/təˈmɒroʊ/", "名", "明天"],
+        ["yesterday", "/ˈjestərdeɪ/", "名", "昨天"],
+        ["morning", "/ˈmɔːrnɪŋ/", "名", "早上；上午"],
+        ["noon", "/nuːn/", "名", "中午"],
+        ["afternoon", "/ˌæftərˈnuːn/", "名", "下午"],
+        ["evening", "/ˈiːvnɪŋ/", "名", "傍晚；晚上"],
+        ["night", "/naɪt/", "名", "夜晚"],
+        ["weekend", "/ˈwiːkend/", "名", "周末"],
+        ["holiday", "/ˈhɒlədeɪ/", "名", "假期；节日"],
+        ["birthday", "/ˈbɜːrθdeɪ/", "名", "生日"],
+        ["spring", "/sprɪŋ/", "名", "春天"],
+        ["summer", "/ˈsʌmər/", "名", "夏天"],
+        ["autumn", "/ˈɔːtəm/", "名", "秋天"],
+        ["winter", "/ˈwɪntər/", "名", "冬天"],
+        ["Monday", "/ˈmʌndeɪ/", "名", "星期一"],
+        ["Tuesday", "/ˈtuːzdeɪ/", "名", "星期二"],
+        ["Wednesday", "/ˈwenzdeɪ/", "名", "星期三"],
+        ["Thursday", "/ˈθɜːrzdeɪ/", "名", "星期四"],
+        ["Friday", "/ˈfraɪdeɪ/", "名", "星期五"],
+        ["Saturday", "/ˈsætərdeɪ/", "名", "星期六"],
+        ["Sunday", "/ˈsʌndeɪ/", "名", "星期日"],
+        ["January", "/ˈdʒænjueri/", "名", "一月"],
+        ["February", "/ˈfebrueri/", "名", "二月"],
+        ["March", "/mɑːrtʃ/", "名", "三月"],
+        ["April", "/ˈeɪprəl/", "名", "四月"],
+        ["May", "/meɪ/", "名", "五月"],
+        ["June", "/dʒuːn/", "名", "六月"],
+        ["July", "/dʒuˈlaɪ/", "名", "七月"],
+        ["August", "/ˈɔːɡəst/", "名", "八月"],
+        ["September", "/sepˈtembər/", "名", "九月"],
+        ["October", "/ɒkˈtoʊbər/", "名", "十月"],
+        ["November", "/noʊˈvembər/", "名", "十一月"],
+        ["December", "/dɪˈsembər/", "名", "十二月"]
+      ],
+      people: [
+        ["person", "/ˈpɜːrsən/", "名", "人；个人"],
+        ["people", "/ˈpiːpəl/", "名", "人们；大家"],
+        ["man", "/mæn/", "名", "男人"],
+        ["woman", "/ˈwʊmən/", "名", "女人"],
+        ["boy", "/bɔɪ/", "名", "男孩"],
+        ["girl", "/ɡɜːrl/", "名", "女孩"],
+        ["child", "/tʃaɪld/", "名", "孩子；儿童"],
+        ["baby", "/ˈbeɪbi/", "名", "婴儿；宝宝"],
+        ["kid", "/kɪd/", "名", "小孩"],
+        ["family", "/ˈfæməli/", "名", "家庭；家人"],
+        ["parent", "/ˈperənt/", "名", "父或母"],
+        ["father", "/ˈfɑːðər/", "名", "父亲"],
+        ["dad", "/dæd/", "名", "爸爸"],
+        ["mother", "/ˈmʌðər/", "名", "母亲"],
+        ["mom", "/mɒm/", "名", "妈妈"],
+        ["son", "/sʌn/", "名", "儿子"],
+        ["daughter", "/ˈdɔːtər/", "名", "女儿"],
+        ["brother", "/ˈbrʌðər/", "名", "哥哥；弟弟"],
+        ["sister", "/ˈsɪstər/", "名", "姐姐；妹妹"],
+        ["husband", "/ˈhʌzbənd/", "名", "丈夫"],
+        ["wife", "/waɪf/", "名", "妻子"],
+        ["grandfather", "/ˈɡrænfɑːðər/", "名", "爷爷；外公"],
+        ["grandmother", "/ˈɡrænmʌðər/", "名", "奶奶；外婆"],
+        ["uncle", "/ˈʌŋkəl/", "名", "叔叔；舅舅"],
+        ["aunt", "/ænt/", "名", "阿姨；姑姑"],
+        ["cousin", "/ˈkʌzən/", "名", "堂/表兄弟姐妹"],
+        ["friend", "/frend/", "名", "朋友"],
+        ["classmate", "/ˈklæsmeɪt/", "名", "同学"],
+        ["neighbor", "/ˈneɪbər/", "名", "邻居"],
+        ["teacher", "/ˈtiːtʃər/", "名", "老师"],
+        ["student", "/ˈstuːdənt/", "名", "学生"],
+        ["beginner", "/bɪˈɡɪnər/", "名", "初学者"],
+        ["doctor", "/ˈdɒktər/", "名", "医生"],
+        ["nurse", "/nɜːrs/", "名", "护士"],
+        ["driver", "/ˈdraɪvər/", "名", "司机"],
+        ["worker", "/ˈwɜːrkər/", "名", "工人；上班族"],
+        ["farmer", "/ˈfɑːrmər/", "名", "农民"],
+        ["police", "/pəˈliːs/", "名", "警察"],
+        ["boss", "/bɒs/", "名", "老板"],
+        ["guest", "/ɡest/", "名", "客人"],
+        ["customer", "/ˈkʌstəmər/", "名", "顾客"],
+        ["name", "/neɪm/", "名", "名字"],
+        ["age", "/eɪdʒ/", "名", "年龄"],
+        ["job", "/dʒɒb/", "名", "工作；职业"]
+      ],
+      food: [
+        ["food", "/fuːd/", "名", "食物"],
+        ["meal", "/miːl/", "名", "一餐；饭"],
+        ["breakfast", "/ˈbrekfəst/", "名", "早餐"],
+        ["lunch", "/lʌntʃ/", "名", "午餐"],
+        ["dinner", "/ˈdɪnər/", "名", "晚餐"],
+        ["snack", "/snæk/", "名", "零食；小吃"],
+        ["water", "/ˈwɔːtər/", "名", "水"],
+        ["tea", "/tiː/", "名", "茶"],
+        ["coffee", "/ˈkɒfi/", "名", "咖啡"],
+        ["milk", "/mɪlk/", "名", "牛奶"],
+        ["juice", "/dʒuːs/", "名", "果汁"],
+        ["beer", "/bɪr/", "名", "啤酒"],
+        ["wine", "/waɪn/", "名", "葡萄酒"],
+        ["bread", "/bred/", "名", "面包"],
+        ["rice", "/raɪs/", "名", "米饭；大米"],
+        ["noodle", "/ˈnuːdəl/", "名", "面条"],
+        ["meat", "/miːt/", "名", "肉"],
+        ["beef", "/biːf/", "名", "牛肉"],
+        ["pork", "/pɔːrk/", "名", "猪肉"],
+        ["chicken", "/ˈtʃɪkɪn/", "名", "鸡肉；鸡"],
+        ["fish", "/fɪʃ/", "名", "鱼；鱼肉"],
+        ["egg", "/eɡ/", "名", "鸡蛋"],
+        ["soup", "/suːp/", "名", "汤"],
+        ["salad", "/ˈsæləd/", "名", "沙拉"],
+        ["sandwich", "/ˈsænwɪtʃ/", "名", "三明治"],
+        ["burger", "/ˈbɜːrɡər/", "名", "汉堡"],
+        ["pizza", "/ˈpiːtsə/", "名", "披萨"],
+        ["cake", "/keɪk/", "名", "蛋糕"],
+        ["cookie", "/ˈkʊki/", "名", "饼干"],
+        ["chocolate", "/ˈtʃɒklət/", "名", "巧克力"],
+        ["candy", "/ˈkændi/", "名", "糖果"],
+        ["ice", "/aɪs/", "名", "冰"],
+        ["sugar", "/ˈʃʊɡər/", "名", "糖"],
+        ["salt", "/sɔːlt/", "名", "盐"],
+        ["oil", "/ɔɪl/", "名", "油"],
+        ["fruit", "/fruːt/", "名", "水果"],
+        ["apple", "/ˈæpəl/", "名", "苹果"],
+        ["banana", "/bəˈnænə/", "名", "香蕉"],
+        ["orange", "/ˈɔːrɪndʒ/", "名", "橙子；橙色"],
+        ["grape", "/ɡreɪp/", "名", "葡萄"],
+        ["strawberry", "/ˈstrɔːberi/", "名", "草莓"],
+        ["watermelon", "/ˈwɔːtərmelən/", "名", "西瓜"],
+        ["pear", "/per/", "名", "梨"],
+        ["peach", "/piːtʃ/", "名", "桃子"],
+        ["lemon", "/ˈlemən/", "名", "柠檬"],
+        ["vegetable", "/ˈvedʒtəbəl/", "名", "蔬菜"],
+        ["tomato", "/təˈmeɪtoʊ/", "名", "西红柿"],
+        ["potato", "/pəˈteɪtoʊ/", "名", "土豆"],
+        ["carrot", "/ˈkærət/", "名", "胡萝卜"],
+        ["onion", "/ˈʌnjən/", "名", "洋葱"],
+        ["bean", "/biːn/", "名", "豆子"],
+        ["menu", "/ˈmenjuː/", "名", "菜单"],
+        ["cup", "/kʌp/", "名", "杯子"],
+        ["glass", "/ɡlæs/", "名", "玻璃杯"],
+        ["bowl", "/boʊl/", "名", "碗"],
+        ["plate", "/pleɪt/", "名", "盘子"],
+        ["spoon", "/spuːn/", "名", "勺子"],
+        ["fork", "/fɔːrk/", "名", "叉子"],
+        ["knife", "/naɪf/", "名", "刀"],
+        ["chopsticks", "/ˈtʃɒpstɪks/", "名", "筷子"],
+        ["bottle", "/ˈbɒtəl/", "名", "瓶子"]
+      ],
+      home: [
+        ["home", "/hoʊm/", "名", "家；家园"],
+        ["house", "/haʊs/", "名", "房子"],
+        ["room", "/ruːm/", "名", "房间；空间"],
+        ["bedroom", "/ˈbedruːm/", "名", "卧室"],
+        ["bathroom", "/ˈbæθruːm/", "名", "浴室；洗手间"],
+        ["kitchen", "/ˈkɪtʃɪn/", "名", "厨房"],
+        ["door", "/dɔːr/", "名", "门"],
+        ["window", "/ˈwɪndoʊ/", "名", "窗户"],
+        ["floor", "/flɔːr/", "名", "地板；楼层"],
+        ["wall", "/wɔːl/", "名", "墙"],
+        ["bed", "/bed/", "名", "床"],
+        ["chair", "/tʃer/", "名", "椅子"],
+        ["table", "/ˈteɪbəl/", "名", "桌子"],
+        ["desk", "/desk/", "名", "书桌；办公桌"],
+        ["sofa", "/ˈsoʊfə/", "名", "沙发"],
+        ["lamp", "/læmp/", "名", "台灯；灯"],
+        ["light", "/laɪt/", "名", "光；灯；轻的"],
+        ["clock", "/klɒk/", "名", "时钟"],
+        ["mirror", "/ˈmɪrər/", "名", "镜子"],
+        ["key", "/kiː/", "名", "钥匙；关键"],
+        ["lock", "/lɒk/", "名", "锁"],
+        ["phone", "/foʊn/", "名", "手机；电话"],
+        ["computer", "/kəmˈpjuːtər/", "名", "电脑"],
+        ["internet", "/ˈɪntərnet/", "名", "互联网"],
+        ["email", "/ˈiːmeɪl/", "名", "电子邮件"],
+        ["message", "/ˈmesɪdʒ/", "名", "消息；信息"],
+        ["camera", "/ˈkæmrə/", "名", "相机"],
+        ["television", "/ˈtelɪvɪʒən/", "名", "电视"],
+        ["book", "/bʊk/", "名", "书"],
+        ["pen", "/pen/", "名", "钢笔；笔"],
+        ["pencil", "/ˈpensəl/", "名", "铅笔"],
+        ["paper", "/ˈpeɪpər/", "名", "纸；报纸"],
+        ["notebook", "/ˈnoʊtbʊk/", "名", "笔记本"],
+        ["bag", "/bæɡ/", "名", "包；袋子"],
+        ["box", "/bɒks/", "名", "盒子；箱子"],
+        ["umbrella", "/ʌmˈbrelə/", "名", "雨伞"],
+        ["glasses", "/ˈɡlæsɪz/", "名", "眼镜"],
+        ["clothes", "/kloʊðz/", "名", "衣服"],
+        ["shirt", "/ʃɜːrt/", "名", "衬衫"],
+        ["pants", "/pænts/", "名", "裤子"],
+        ["dress", "/dres/", "名", "连衣裙"],
+        ["skirt", "/skɜːrt/", "名", "短裙"],
+        ["coat", "/koʊt/", "名", "外套；大衣"],
+        ["jacket", "/ˈdʒækɪt/", "名", "夹克"],
+        ["sweater", "/ˈswetər/", "名", "毛衣"],
+        ["shoe", "/ʃuː/", "名", "鞋子"],
+        ["sock", "/sɒk/", "名", "袜子"],
+        ["hat", "/hæt/", "名", "帽子"],
+        ["color", "/ˈkʌlər/", "名", "颜色"],
+        ["red", "/red/", "形", "红色的"],
+        ["blue", "/bluː/", "形", "蓝色的"],
+        ["green", "/ɡriːn/", "形", "绿色的"],
+        ["yellow", "/ˈjeloʊ/", "形", "黄色的"],
+        ["white", "/waɪt/", "形", "白色的"],
+        ["black", "/blæk/", "形", "黑色的"],
+        ["pink", "/pɪŋk/", "形", "粉色的"],
+        ["purple", "/ˈpɜːrpəl/", "形", "紫色的"],
+        ["brown", "/braʊn/", "形", "棕色的"],
+        ["gray", "/ɡreɪ/", "形", "灰色的"],
+        ["money", "/ˈmʌni/", "名", "钱"],
+        ["dollar", "/ˈdɒlər/", "名", "美元"],
+        ["cash", "/kæʃ/", "名", "现金"],
+        ["card", "/kɑːrd/", "名", "卡片；银行卡"],
+        ["price", "/praɪs/", "名", "价格"],
+        ["gift", "/ɡɪft/", "名", "礼物"],
+        ["music", "/ˈmjuːzɪk/", "名", "音乐"],
+        ["song", "/sɔːŋ/", "名", "歌曲"],
+        ["movie", "/ˈmuːvi/", "名", "电影"],
+        ["game", "/ɡeɪm/", "名", "游戏；比赛"],
+        ["sport", "/spɔːrt/", "名", "运动"],
+        ["ball", "/bɔːl/", "名", "球"],
+        ["picture", "/ˈpɪktʃər/", "名", "图片；照片"],
+        ["photo", "/ˈfoʊtoʊ/", "名", "照片"],
+        ["letter", "/ˈletər/", "名", "信；字母"],
+        ["news", "/njuːz/", "名", "新闻"],
+        ["story", "/ˈstɔːri/", "名", "故事"],
+        ["question", "/ˈkwestʃən/", "名", "问题"],
+        ["idea", "/aɪˈdiːə/", "名", "主意；想法"],
+        ["problem", "/ˈprɒbləm/", "名", "难题；问题"],
+        ["thing", "/θɪŋ/", "名", "事情；东西"],
+        ["word", "/wɜːrd/", "名", "单词；话"],
+        ["language", "/ˈlæŋɡwɪdʒ/", "名", "语言"],
+        ["English", "/ˈɪŋɡlɪʃ/", "名", "英语"],
+        ["Chinese", "/ˌtʃaɪˈniːz/", "名", "中文；中国人"],
+        ["life", "/laɪf/", "名", "生活；生命"],
+        ["dream", "/driːm/", "名", "梦想；梦"]
+      ],
+      place: [
+        ["place", "/pleɪs/", "名", "地方；位置"],
+        ["city", "/ˈsɪti/", "名", "城市"],
+        ["town", "/taʊn/", "名", "城镇"],
+        ["village", "/ˈvɪlɪdʒ/", "名", "村庄"],
+        ["country", "/ˈkʌntri/", "名", "国家；乡村"],
+        ["world", "/wɜːrld/", "名", "世界"],
+        ["China", "/ˈtʃaɪnə/", "名", "中国"],
+        ["street", "/striːt/", "名", "街道"],
+        ["road", "/roʊd/", "名", "道路；马路"],
+        ["corner", "/ˈkɔːrnər/", "名", "街角；角落"],
+        ["bridge", "/brɪdʒ/", "名", "桥"],
+        ["park", "/pɑːrk/", "名", "公园；停车"],
+        ["garden", "/ˈɡɑːrdən/", "名", "花园"],
+        ["zoo", "/zuː/", "名", "动物园"],
+        ["school", "/skuːl/", "名", "学校"],
+        ["class", "/klæs/", "名", "班级；课程"],
+        ["library", "/ˈlaɪbreri/", "名", "图书馆"],
+        ["hospital", "/ˈhɒspɪtəl/", "名", "医院"],
+        ["bank", "/bæŋk/", "名", "银行；河岸"],
+        ["hotel", "/hoʊˈtel/", "名", "酒店；宾馆"],
+        ["restaurant", "/ˈrestrɒnt/", "名", "餐厅"],
+        ["shop", "/ʃɒp/", "名", "商店；购物"],
+        ["store", "/stɔːr/", "名", "商店"],
+        ["supermarket", "/ˈsuːpərmɑːrkɪt/", "名", "超市"],
+        ["market", "/ˈmɑːrkɪt/", "名", "市场"],
+        ["mall", "/mɔːl/", "名", "购物中心"],
+        ["airport", "/ˈerpɔːrt/", "名", "机场"],
+        ["station", "/ˈsteɪʃən/", "名", "车站"],
+        ["office", "/ˈɒfɪs/", "名", "办公室"],
+        ["company", "/ˈkʌmpəni/", "名", "公司"],
+        ["factory", "/ˈfæktri/", "名", "工厂"],
+        ["museum", "/mjuːˈziːəm/", "名", "博物馆"],
+        ["cinema", "/ˈsɪnəmə/", "名", "电影院"],
+        ["gym", "/dʒɪm/", "名", "健身房"],
+        ["beach", "/biːtʃ/", "名", "海滩"],
+        ["restroom", "/ˈrestruːm/", "名", "洗手间"],
+        ["car", "/kɑːr/", "名", "汽车"],
+        ["bus", "/bʌs/", "名", "公交车"],
+        ["train", "/treɪn/", "名", "火车"],
+        ["subway", "/ˈsʌbweɪ/", "名", "地铁"],
+        ["taxi", "/ˈtæksi/", "名", "出租车"],
+        ["bike", "/baɪk/", "名", "自行车"],
+        ["plane", "/pleɪn/", "名", "飞机"],
+        ["ship", "/ʃɪp/", "名", "轮船"],
+        ["boat", "/boʊt/", "名", "小船"],
+        ["ticket", "/ˈtɪkɪt/", "名", "票；门票"],
+        ["passport", "/ˈpæspɔːrt/", "名", "护照"],
+        ["map", "/mæp/", "名", "地图"],
+        ["trip", "/trɪp/", "名", "旅行；出行"],
+        ["vacation", "/veɪˈkeɪʃən/", "名", "假期"],
+        ["way", "/weɪ/", "名", "路；方式"],
+        ["left", "/left/", "名", "左边"],
+        ["straight", "/streɪt/", "副", "笔直地；直走"],
+        ["north", "/nɔːrθ/", "名", "北；北方"],
+        ["south", "/saʊθ/", "名", "南；南方"],
+        ["east", "/iːst/", "名", "东；东方"],
+        ["west", "/west/", "名", "西；西方"],
+        ["front", "/frʌnt/", "名", "前面"],
+        ["back", "/bæk/", "名", "后面；背部"],
+        ["side", "/saɪd/", "名", "旁边；侧面"],
+        ["middle", "/ˈmɪdəl/", "名", "中间"],
+        ["top", "/tɒp/", "名", "顶部"],
+        ["bottom", "/ˈbɒtəm/", "名", "底部"]
+      ],
+      body: [
+        ["body", "/ˈbɒdi/", "名", "身体"],
+        ["head", "/hed/", "名", "头"],
+        ["face", "/feɪs/", "名", "脸；面对"],
+        ["hair", "/her/", "名", "头发"],
+        ["eye", "/aɪ/", "名", "眼睛"],
+        ["ear", "/ɪr/", "名", "耳朵"],
+        ["nose", "/noʊz/", "名", "鼻子"],
+        ["mouth", "/maʊθ/", "名", "嘴巴"],
+        ["tooth", "/tuːθ/", "名", "牙齿"],
+        ["tongue", "/tʌŋ/", "名", "舌头"],
+        ["neck", "/nek/", "名", "脖子"],
+        ["shoulder", "/ˈʃoʊldər/", "名", "肩膀"],
+        ["arm", "/ɑːrm/", "名", "手臂"],
+        ["hand", "/hænd/", "名", "手"],
+        ["finger", "/ˈfɪŋɡər/", "名", "手指"],
+        ["heart", "/hɑːrt/", "名", "心脏；内心"],
+        ["stomach", "/ˈstʌmək/", "名", "胃；肚子"],
+        ["leg", "/leɡ/", "名", "腿"],
+        ["knee", "/niː/", "名", "膝盖"],
+        ["foot", "/fʊt/", "名", "脚"],
+        ["skin", "/skɪn/", "名", "皮肤"],
+        ["blood", "/blʌd/", "名", "血液"],
+        ["voice", "/vɔɪs/", "名", "声音；嗓音"],
+        ["health", "/helθ/", "名", "健康"],
+        ["medicine", "/ˈmedɪsən/", "名", "药；医学"],
+        ["pain", "/peɪn/", "名", "疼痛"],
+        ["fever", "/ˈfiːvər/", "名", "发烧"],
+        ["cough", "/kɔːf/", "动", "咳嗽"],
+        ["rest", "/rest/", "名", "休息"],
+        ["exercise", "/ˈeksərsaɪz/", "名", "锻炼；练习"]
+      ],
+      nature: [
+        ["nature", "/ˈneɪtʃər/", "名", "大自然；自然"],
+        ["sky", "/skaɪ/", "名", "天空"],
+        ["sun", "/sʌn/", "名", "太阳"],
+        ["moon", "/muːn/", "名", "月亮"],
+        ["star", "/stɑːr/", "名", "星星；明星"],
+        ["cloud", "/klaʊd/", "名", "云"],
+        ["rain", "/reɪn/", "名", "雨；下雨"],
+        ["snow", "/snoʊ/", "名", "雪；下雪"],
+        ["wind", "/wɪnd/", "名", "风"],
+        ["storm", "/stɔːrm/", "名", "暴风雨"],
+        ["weather", "/ˈweðər/", "名", "天气"],
+        ["air", "/er/", "名", "空气"],
+        ["fire", "/ˈfaɪər/", "名", "火"],
+        ["earth", "/ɜːrθ/", "名", "地球；泥土"],
+        ["land", "/lænd/", "名", "陆地；土地"],
+        ["mountain", "/ˈmaʊntən/", "名", "山；高山"],
+        ["hill", "/hɪl/", "名", "小山"],
+        ["river", "/ˈrɪvər/", "名", "河流"],
+        ["lake", "/leɪk/", "名", "湖泊"],
+        ["sea", "/siː/", "名", "海；大海"],
+        ["ocean", "/ˈoʊʃən/", "名", "海洋"],
+        ["island", "/ˈaɪlənd/", "名", "岛屿"],
+        ["forest", "/ˈfɒrɪst/", "名", "森林"],
+        ["tree", "/triː/", "名", "树"],
+        ["flower", "/ˈflaʊər/", "名", "花"],
+        ["grass", "/ɡræs/", "名", "草；草地"],
+        ["leaf", "/liːf/", "名", "树叶"],
+        ["stone", "/stoʊn/", "名", "石头"],
+        ["sand", "/sænd/", "名", "沙子"],
+        ["animal", "/ˈænɪməl/", "名", "动物"],
+        ["pet", "/pet/", "名", "宠物"],
+        ["dog", "/dɔːɡ/", "名", "狗"],
+        ["cat", "/kæt/", "名", "猫"],
+        ["bird", "/bɜːrd/", "名", "鸟"],
+        ["horse", "/hɔːrs/", "名", "马"],
+        ["cow", "/kaʊ/", "名", "奶牛；牛"],
+        ["pig", "/pɪɡ/", "名", "猪"],
+        ["sheep", "/ʃiːp/", "名", "绵羊"],
+        ["duck", "/dʌk/", "名", "鸭子"],
+        ["rabbit", "/ˈræbɪt/", "名", "兔子"],
+        ["mouse", "/maʊs/", "名", "老鼠；鼠标"],
+        ["tiger", "/ˈtaɪɡər/", "名", "老虎"],
+        ["lion", "/ˈlaɪən/", "名", "狮子"],
+        ["bear", "/ber/", "名", "熊"],
+        ["elephant", "/ˈelɪfənt/", "名", "大象"],
+        ["monkey", "/ˈmʌŋki/", "名", "猴子"],
+        ["panda", "/ˈpændə/", "名", "熊猫"],
+        ["snake", "/sneɪk/", "名", "蛇"],
+        ["bee", "/biː/", "名", "蜜蜂"],
+        ["butterfly", "/ˈbʌtərflaɪ/", "名", "蝴蝶"]
+      ],
+      prep: [
+        ["in", "/ɪn/", "介", "在……里面"],
+        ["on", "/ɒn/", "介", "在……上面"],
+        ["at", "/æt/", "介", "在（某点/时刻）"],
+        ["to", "/tuː/", "介", "向；到；给"],
+        ["from", "/frəm/", "介", "从；来自"],
+        ["of", "/əv/", "介", "……的"],
+        ["for", "/fɔːr/", "介", "为了；给；持续"],
+        ["with", "/wɪð/", "介", "和；带着；用"],
+        ["without", "/wɪˈðaʊt/", "介", "没有；不带"],
+        ["by", "/baɪ/", "介", "在……旁；通过"],
+        ["about", "/əˈbaʊt/", "介", "关于；大约"],
+        ["as", "/æz/", "介", "作为；像……一样"],
+        ["into", "/ˈɪntuː/", "介", "进入；到……里"],
+        ["out", "/aʊt/", "副", "向外；出去"],
+        ["off", "/ɔːf/", "副", "离开；关闭"],
+        ["up", "/ʌp/", "副", "向上；起来"],
+        ["down", "/daʊn/", "副", "向下；往下"],
+        ["over", "/ˈoʊvər/", "介", "在……上方；结束"],
+        ["under", "/ˈʌndər/", "介", "在……下面"],
+        ["above", "/əˈbʌv/", "介", "在……之上"],
+        ["below", "/bɪˈloʊ/", "介", "在……之下"],
+        ["between", "/bɪˈtwiːn/", "介", "在两者之间"],
+        ["among", "/əˈmʌŋ/", "介", "在……之中（三者以上）"],
+        ["behind", "/bɪˈhaɪnd/", "介", "在……后面"],
+        ["beside", "/bɪˈsaɪd/", "介", "在……旁边"],
+        ["through", "/θruː/", "介", "穿过；通过"],
+        ["across", "/əˈkrɒs/", "介", "横过；在对面"],
+        ["along", "/əˈlɔːŋ/", "介", "沿着"],
+        ["around", "/əˈraʊnd/", "介", "在……周围；大约"],
+        ["against", "/əˈɡenst/", "介", "反对；靠着"],
+        ["before", "/bɪˈfɔːr/", "介", "在……之前"],
+        ["after", "/ˈæftər/", "介", "在……之后"],
+        ["during", "/ˈdʊrɪŋ/", "介", "在……期间"],
+        ["until", "/ənˈtɪl/", "连", "直到……为止"],
+        ["since", "/sɪns/", "连", "自从；因为"],
+        ["and", "/ænd/", "连", "和；并且"],
+        ["or", "/ɔːr/", "连", "或者；还是"],
+        ["but", "/bʌt/", "连", "但是"],
+        ["because", "/bɪˈkɒz/", "连", "因为"],
+        ["so", "/soʊ/", "连", "所以；如此"],
+        ["if", "/ɪf/", "连", "如果；是否"],
+        ["while", "/waɪl/", "连", "当……时候；然而"],
+        ["although", "/ɔːlˈðoʊ/", "连", "虽然；尽管"],
+        ["than", "/ðæn/", "连", "比（用于比较）"]
+      ]
+    };
+
+    // Build deduplicated master dictionary array
+    const DICTIONARY_WORDS = (() => {
+      const seen = new Set();
+      const list = [];
+      for (const [cat, entries] of Object.entries(DICTIONARY_BY_CAT)) {
+        for (const [en, ipa, pos, zh] of entries) {
+          if (seen.has(en)) continue;
+          seen.add(en);
+          list.push({
+            id: `dict_${en}`,
+            en,
+            ipa,
+            pos,
+            zh,
+            cat,
+            letter: en[0].toUpperCase(),
+            tip: `常用${pos}词：先点击「标准朗读」或「慢速清晰」听准重音，再点击麦克风测试发音准确度！`
+          });
+        }
+      }
+      return list;
+    })();
+
+    // =========================================================
+    // 2. STATE & PERSISTENCE
+    // =========================================================
+    const STORAGE_KEY = "zh_english_learner_v1";
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.bookmarks) parsed.bookmarks = {};
+          return parsed;
+        }
+      } catch (e) {}
+      return {
+        completedLessons: {},
+        bestScores: {},      // phraseId / dict_word -> best percentage (0-100)
+        bookmarks: {},       // dict_word -> true
+        attempts: 0,
+        sfxEnabled: true
+      };
+    }
+
+    let progress = loadProgress();
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (e) {}
+    }
+
+    // Active runtime state
+    let currentTab = "home";
+    let activeLesson = null;
+    let lessonSteps = [];
+    let currentStepIdx = 0;
+    let lessonSessionScores = [];
+    let lessonQuizCorrect = 0;
+    let lessonQuizTotal = 0;
+
+    let studioCurrentPhrase = ALL_PHRASES[0];
+    let phrasebookFilter = "all";
+    let dictCategory = "all";
+    let dictLetter = "all";
+    let dictSearchQuery = "";
+    let dictOnlyStarred = false;
+    let dictDisplayLimit = 60;
+
+    // Speech & Recording runtime handles
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    let activeRecognition = null;
+    let isRecording = false;
+    let activeMediaStream = null;
+    let activeMediaRecorder = null;
+    let recordedChunks = [];
+    let lastRecordedAudioUrl = null;
+    let activeAudioCtx = null;
+    let waveAnimFrame = null;
+
+    // =========================================================
+    // 3. SOUND EFFECTS & TEXT-TO-SPEECH
+    // =========================================================
+    let sfxCtx = null;
+    function playTone(type) {
+      if (!progress.sfxEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!sfxCtx) sfxCtx = new Ctx();
+        if (sfxCtx.state === "suspended") sfxCtx.resume();
+        const now = sfxCtx.currentTime;
+
+        const playNote = (freq, start, dur, gainVal = 0.08, wave = "sine") => {
+          const osc = sfxCtx.createOscillator();
+          const g = sfxCtx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, now + start);
+          g.gain.setValueAtTime(0.001, now + start);
+          g.gain.exponentialRampToValueAtTime(gainVal, now + start + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+          osc.connect(g);
+          g.connect(sfxCtx.destination);
+          osc.start(now + start);
+          osc.stop(now + start + dur + 0.02);
+        };
+
+        if (type === "success") {
+          playNote(523.25, 0, 0.14, 0.08);
+          playNote(659.25, 0.09, 0.16, 0.08);
+          playNote(783.99, 0.18, 0.24, 0.09);
+        } else if (type === "ok") {
+          playNote(440, 0, 0.12, 0.06);
+          playNote(554.37, 0.1, 0.18, 0.07);
+        } else if (type === "error") {
+          playNote(280, 0, 0.14, 0.06, "triangle");
+          playNote(220, 0.12, 0.18, 0.06, "triangle");
+        } else if (type === "start") {
+          playNote(587.33, 0, 0.09, 0.05);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSfx() {
+      progress.sfxEnabled = !progress.sfxEnabled;
+      saveProgress();
+      updateSfxButton();
+      if (progress.sfxEnabled) playTone("start");
+    }
+
+    function updateSfxButton() {
+      const btn = document.getElementById("sfxToggleBtn");
+      btn.textContent = progress.sfxEnabled ? "🔊" : "🔇";
+      btn.title = progress.sfxEnabled ? "提示音效：开启（点击关闭）" : "提示音效：关闭（点击开启）";
+    }
+
+    let cachedVoices = [];
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      cachedVoices = window.speechSynthesis.getVoices() || [];
+    }
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function pickEnglishVoice() {
+      if (!cachedVoices.length) loadVoices();
+      const preferred = [
+        v => /en[-_]US/i.test(v.lang) && /Google US English|Aria|Jenny|Samantha|Natural/i.test(v.name),
+        v => /en[-_]US/i.test(v.lang),
+        v => /^en/i.test(v.lang)
+      ];
+      for (const fn of preferred) {
+        const match = cachedVoices.find(fn);
+        if (match) return match;
+      }
+      return null;
+    }
+
+    function speakEnglish(text, rate = 1.0) {
+      if (!("speechSynthesis" in window)) {
+        alert("当前浏览器不支持英文语音朗读，建议使用最新版 Chrome 或 Edge 浏览器。");
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = rate;
+        utter.pitch = 1.0;
+        const voice = pickEnglishVoice();
+        if (voice) utter.voice = voice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // 4. PRONUNCIATION SCORING ENGINE (0% - 100%)
+    // =========================================================
+    const NUMBER_WORDS = {
+      "0": "zero", "1": "one", "2": "two", "3": "three", "4": "four",
+      "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine",
+      "10": "ten", "11": "eleven", "12": "twelve", "13": "thirteen",
+      "14": "fourteen", "15": "fifteen", "20": "twenty", "100": "hundred"
+    };
+
+    const CONTRACTIONS = {
+      "im": "i am", "dont": "do not", "ill": "i will", "its": "it is",
+      "cant": "can not", "id": "i would", "wheres": "where is",
+      "thats": "that is", "youre": "you are", "hes": "he is", "shes": "she is",
+      "wont": "will not", "isnt": "is not", "arent": "are not"
+    };
+
+    const HOMOPHONE_GROUPS = [
+      ["two", "to", "too", "2"],
+      ["one", "won", "1"],
+      ["for", "four", "4"],
+      ["three", "3"],
+      ["ten", "10"],
+      ["right", "write"],
+      ["see", "sea", "c"],
+      ["meet", "meat"],
+      ["no", "know"],
+      ["hi", "high"],
+      ["i", "eye"],
+      ["you", "u"],
+      ["are", "r"],
+      ["anna", "ana", "hannah"],
+      ["dollar", "dollars"],
+      ["where", "wear"],
+      ["here", "hear"],
+      ["bye", "buy", "by"],
+      ["wait", "weight"],
+      ["nice", "knice"]
+    ];
+
+    const HOMOPHONE_MAP = new Map();
+    HOMOPHONE_GROUPS.forEach((group, idx) => {
+      group.forEach(w => HOMOPHONE_MAP.set(w, idx));
+    });
+
+    function areHomophones(a, b) {
+      if (a === b) return true;
+      const ga = HOMOPHONE_MAP.get(a);
+      return ga !== undefined && ga === HOMOPHONE_MAP.get(b);
+    }
+
+    function normalizeText(str) {
+      let s = (str || "").toLowerCase();
+      s = s.replace(/\$(\d+)/g, "$1 dollars");
+      s = s.replace(/['’]/g, "");
+      s = s.replace(/[^a-z0-9\s]/g, " ");
+      const rawTokens = s.split(/\s+/).filter(Boolean);
+      const out = [];
+      for (const tok of rawTokens) {
+        if (CONTRACTIONS[tok]) {
+          out.push(...CONTRACTIONS[tok].split(" "));
+        } else if (NUMBER_WORDS[tok]) {
+          out.push(NUMBER_WORDS[tok]);
+        } else {
+          out.push(tok);
+        }
+      }
+      return out;
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length;
+      const n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    function wordSimilarity(targetWord, spokenWord) {
+      if (!targetWord || !spokenWord) return 0;
+      if (areHomophones(targetWord, spokenWord)) return 1.0;
+      const dist = levenshtein(targetWord, spokenWord);
+      const maxLen = Math.max(targetWord.length, spokenWord.length);
+      return Math.max(0, 1 - dist / maxLen);
+    }
+
+    function scoreSingleTranscript(targetText, spokenText, confidence = 0.85) {
+      const targetDisplayWords = targetText.trim().split(/\s+/);
+      const targetTokens = normalizeText(targetText);
+      const spokenTokens = normalizeText(spokenText);
+
+      if (!spokenTokens.length || !targetTokens.length) {
+        return {
+          percentage: 0,
+          bestTranscript: spokenText || "",
+          wordResults: targetDisplayWords.map(w => ({ word: w, status: "miss", score: 0 }))
+        };
+      }
+
+      // Greedy best-match pairing preserving order preference
+      const usedSpoken = new Set();
+      const tokenScores = targetTokens.map((tTok, tIdx) => {
+        let bestScore = 0;
+        let bestJ = -1;
+        for (let j = 0; j < spokenTokens.length; j++) {
+          if (usedSpoken.has(j)) continue;
+          const sim = wordSimilarity(tTok, spokenTokens[j]);
+          // Small proximity preference so repeated words align naturally
+          const orderBonus = 1 - Math.min(0.08, Math.abs(tIdx - j) * 0.015);
+          const ranked = sim * orderBonus;
+          if (ranked > bestScore || (sim === 1 && bestScore < 1)) {
+            bestScore = sim;
+            bestJ = j;
+          }
+        }
+        if (bestJ !== -1 && bestScore >= 0.45) {
+          usedSpoken.add(bestJ);
+        }
+        return bestScore;
+      });
+
+      const avgWordSim = tokenScores.reduce((a, b) => a + b, 0) / targetTokens.length;
+
+      // Full-string normalized similarity (using homophone-normalized spoken tokens)
+      const normalizedTargetStr = targetTokens.join(" ");
+      const mappedSpokenStr = spokenTokens.map(sw => {
+        const match = targetTokens.find(tw => areHomophones(tw, sw));
+        return match || sw;
+      }).join(" ");
+      const fullDist = levenshtein(normalizedTargetStr, mappedSpokenStr);
+      const fullMax = Math.max(normalizedTargetStr.length, mappedSpokenStr.length, 1);
+      const charSim = Math.max(0, 1 - fullDist / fullMax);
+
+      // Gentle penalty for many extra unrelated words
+      const extraWords = Math.max(0, spokenTokens.length - targetTokens.length);
+      const extraPenalty = Math.min(0.25, extraWords * 0.07);
+
+      let raw = (avgWordSim * 0.68 + charSim * 0.32) - extraPenalty;
+      raw = Math.max(0, Math.min(1, raw));
+
+      // Apply subtle confidence polish when utterance is accurate
+      const conf = (typeof confidence === "number" && confidence > 0 && confidence <= 1) ? confidence : 0.88;
+      if (raw >= 0.99) {
+        raw = 0.95 + conf * 0.05; // 95% - 100% for exact matches
+      } else {
+        raw = raw * (0.92 + conf * 0.08);
+      }
+
+      const percentage = Math.max(0, Math.min(100, Math.round(raw * 100)));
+
+      // Map back to display words (correctly handling multi-token contractions like "I'm")
+      let tokenCursor = 0;
+      const wordResults = targetDisplayWords.map(w => {
+        const subTokens = normalizeText(w);
+        const count = Math.max(1, subTokens.length);
+        const slice = tokenScores.slice(tokenCursor, tokenCursor + count);
+        tokenCursor += subTokens.length;
+        const sc = slice.length
+          ? slice.reduce((a, b) => a + b, 0) / slice.length
+          : 0;
+        let status = "miss";
+        if (sc >= 0.85) status = "perfect";
+        else if (sc >= 0.55) status = "close";
+        return { word: w, status, score: sc };
+      });
+
+      return {
+        percentage,
+        bestTranscript: spokenText,
+        wordResults
+      };
+    }
+
+    function evaluatePronunciation(targetText, alternatives) {
+      let best = null;
+      for (const alt of alternatives) {
+        const res = scoreSingleTranscript(targetText, alt.transcript, alt.confidence);
+        if (!best || res.percentage > best.percentage) {
+          best = res;
+        }
+      }
+      if (!best) {
+        best = scoreSingleTranscript(targetText, "", 0);
+      }
+      return {
+        ...best,
+        grade: getScoreGrade(best.percentage)
+      };
+    }
+
+    function getScoreGrade(pct) {
+      if (pct >= 90) {
+        return {
+          tier: "tier-great",
+          color: "#10b981",
+          emoji: "🌟",
+          label: "太棒了！发音非常标准",
+          advice: "清晰自然，几乎和标准朗读一样，继续保持！"
+        };
+      }
+      if (pct >= 75) {
+        return {
+          tier: "tier-good",
+          color: "#2563eb",
+          emoji: "👍",
+          label: "很不错！已经非常清楚",
+          advice: "大部分单词都很准确，可以再看一眼标黄/标红的词巩固一下。"
+        };
+      }
+      if (pct >= 50) {
+        return {
+          tier: "tier-ok",
+          color: "#d97706",
+          emoji: "💪",
+          label: "不错，再清晰一点就更好啦",
+          advice: "建议先点「慢速朗读」听清重音和尾音，再跟着读一遍。"
+        };
+      }
+      return {
+        tier: "tier-low",
+        color: "#ef4444",
+        emoji: "🌱",
+        label: "别灰心，初学者都要多开口！",
+        advice: "靠近麦克风、放慢速度一个词一个词地读，分数马上就会提升。"
+      };
+    }
+
+    // =========================================================
+    // 5. VOICE RECORDING + RELIABLE SPEECH RECOGNITION CONTROLLER
+    // =========================================================
+    let recognitionAutoStopTimer = null;
+    let micTestActive = false;
+
+    function stopMicTest() {
+      micTestActive = false;
+      if (waveAnimFrame) {
+        cancelAnimationFrame(waveAnimFrame);
+        waveAnimFrame = null;
+      }
+      if (activeMediaStream) {
+        activeMediaStream.getTracks().forEach(t => t.stop());
+        activeMediaStream = null;
+      }
+      if (activeAudioCtx) {
+        try { activeAudioCtx.close(); } catch (e) {}
+        activeAudioCtx = null;
+      }
+    }
+
+    function cleanupAudioStreams() {
+      if (recognitionAutoStopTimer) {
+        clearTimeout(recognitionAutoStopTimer);
+        recognitionAutoStopTimer = null;
+      }
+      stopMicTest();
+    }
+
+    function stopAllRecording(forceAbort = true) {
+      isRecording = false;
+      if (recognitionAutoStopTimer) {
+        clearTimeout(recognitionAutoStopTimer);
+        recognitionAutoStopTimer = null;
+      }
+      if (activeRecognition) {
+        try {
+          if (forceAbort) activeRecognition.abort();
+          else activeRecognition.stop();
+        } catch (e) {}
+        if (forceAbort) activeRecognition = null;
+      }
+      if (forceAbort) {
+        stopMicTest();
+      }
+    }
+
+    function startWaveLoop(waveEl, getLevelFn) {
+      if (waveAnimFrame) cancelAnimationFrame(waveAnimFrame);
+      const bars = waveEl ? waveEl.querySelectorAll(".wave-bar") : [];
+      let tick = 0;
+      const step = () => {
+        if (!isRecording) return;
+        tick += 0.22;
+        const level = getLevelFn();
+        bars.forEach((bar, i) => {
+          const wave = Math.abs(Math.sin(tick + i * 0.65));
+          const h = Math.round(6 + wave * level);
+          bar.style.height = `${h}px`;
+        });
+        waveAnimFrame = requestAnimationFrame(step);
+      };
+      step();
+    }
+
+    function startVoiceCheck(config) {
+      // config: { targetText, prefix, onEvaluated(result) }
+      const micBtn = document.getElementById(`${config.prefix}-micBtn`);
+      const statusEl = document.getElementById(`${config.prefix}-micStatus`);
+      const hintEl = document.getElementById(`${config.prefix}-micHint`);
+      const liveEl = document.getElementById(`${config.prefix}-liveTranscript`);
+      const waveEl = document.getElementById(`${config.prefix}-waveBars`);
+
+      // If currently recording, stop gracefully so Chrome flushes the final transcript & scores it
+      if (isRecording) {
+        if (activeRecognition) {
+          if (statusEl) statusEl.textContent = "⏳ 正在结束并计算发音得分...";
+          stopAllRecording(false);
+        } else {
+          stopAllRecording(true);
+          micBtn.classList.remove("recording");
+          micBtn.textContent = "🎙️";
+          waveEl.classList.remove("active");
+          statusEl.textContent = "已取消，点击绿色麦克风可重新开始";
+        }
+        return;
+      }
+
+      if (!SpeechRecognitionAPI) {
+        statusEl.textContent = "当前浏览器不支持自动语音识别";
+        hintEl.textContent = "请改用最新版 Chrome 或 Edge 浏览器，或使用下方「输入自测」功能。";
+        return;
+      }
+
+      // Make sure any mic test stream or previous recognition is completely released first
+      stopMicTest();
+      if (activeRecognition) {
+        try { activeRecognition.abort(); } catch (e) {}
+        activeRecognition = null;
+      }
+
+      // Stop TTS before recording so the mic never hears speaker playback or triggers Bluetooth switching
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      isRecording = true;
+      let speechDetected = false;
+      let audioStarted = false;
+      let settled = false;
+
+      micBtn.classList.add("recording");
+      micBtn.textContent = "⏹️";
+      statusEl.textContent = "⏳ 正在开启麦克风，请稍等半秒...";
+      hintEl.textContent = "等下方提示「麦克风已开启」后直接开口读，读完停 1.5 秒自动评分";
+      liveEl.textContent = "";
+      waveEl.classList.add("active");
+
+      startWaveLoop(waveEl, () => (speechDetected ? 22 : audioStarted ? 10 : 4));
+
+      // Small 140ms pause lets TTS/previous audio session release cleanly on Windows before SpeechRecognition grabs mic
+      setTimeout(() => {
+        if (!isRecording) return;
+
+        // NOTE: Do NOT run getUserMedia/MediaRecorder concurrently with SpeechRecognition on Windows —
+        // sharing the audio capture device causes Chrome/Edge SpeechRecognition to hear silence!
+        const recognition = new SpeechRecognitionAPI();
+        recognition.lang = "en-US";
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 5;
+        activeRecognition = recognition;
+
+        const finalSegments = [];
+        let lastFinalAlts = null;
+        let lastInterim = "";
+        let hadFatalError = false;
+        let lastErrorCode = "";
+
+        const scheduleAutoFinish = (delayMs) => {
+          if (recognitionAutoStopTimer) clearTimeout(recognitionAutoStopTimer);
+          recognitionAutoStopTimer = setTimeout(() => {
+            if (isRecording && activeRecognition === recognition) {
+              try { recognition.stop(); } catch (e) {}
+            }
+          }, delayMs);
+        };
+
+        recognition.onaudiostart = () => {
+          audioStarted = true;
+          if (!isRecording) return;
+          statusEl.textContent = "🟢 麦克风已开启！请大声读出上面的英文";
+          hintEl.textContent = "说完停顿一下会自动打分，也可以随时点红色按钮立即评分";
+        };
+
+        recognition.onspeechstart = () => {
+          speechDetected = true;
+          if (!isRecording) return;
+          statusEl.textContent = "🗣️ 正在听你说话...";
+        };
+
+        recognition.onspeechend = () => {
+          speechDetected = false;
+          if (finalSegments.length || lastInterim.trim()) {
+            scheduleAutoFinish(900);
+          }
+        };
+
+        recognition.onresult = event => {
+          speechDetected = true;
+          let interimText = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const res = event.results[i];
+            if (res.isFinal) {
+              const bestTxt = res[0].transcript.trim();
+              if (bestTxt) {
+                finalSegments.push(bestTxt);
+                lastFinalAlts = [];
+                for (let k = 0; k < res.length; k++) {
+                  lastFinalAlts.push({
+                    transcript: res[k].transcript.trim(),
+                    confidence: res[k].confidence
+                  });
+                }
+              }
+            } else {
+              interimText += res[0].transcript;
+            }
+          }
+
+          lastInterim = interimText.trim();
+          const combinedPreview = [...finalSegments, lastInterim].filter(Boolean).join(" ");
+          if (combinedPreview) {
+            liveEl.textContent = `👂 听到了：${combinedPreview}`;
+            statusEl.textContent = "🗣️ 听到了！说完停顿一下自动评分，或点红色按钮立即打分";
+          }
+
+          if (finalSegments.length) {
+            // Wait 1.3s after a finalized phrase in case the user is still saying the rest of the sentence
+            scheduleAutoFinish(1300);
+          } else if (lastInterim) {
+            // If Chrome only gave interim results and then pauses, auto-finish after 2.2s
+            scheduleAutoFinish(2200);
+          }
+        };
+
+        recognition.onerror = event => {
+          lastErrorCode = event.error;
+          // Ignore harmless 'aborted' when user navigates away
+          if (event.error === "aborted") {
+            hadFatalError = true;
+            return;
+          }
+          // If we already captured speech before a timeout/no-speech error, still score it!
+          if (event.error === "no-speech" && (finalSegments.length || lastInterim)) {
+            return;
+          }
+          hadFatalError = true;
+          let msg = "语音识别出错，请再试一次。";
+          if (event.error === "no-speech") {
+            msg = "没有检测到声音：请靠近麦克风大声再读一遍，或点下方「测试麦克风」检查设备。";
+          } else if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+            msg = "麦克风权限被拦截：请点击浏览器地址栏左侧锁形/麦克风图标，选择「允许」。";
+          } else if (event.error === "audio-capture") {
+            msg = "无法访问麦克风：请检查电脑麦克风是否插好或被其他软件占用。";
+          } else if (event.error === "network") {
+            msg = "语音识别需要联网连接服务（请确保 Chrome/Edge 可正常上网）。";
+          }
+          statusEl.textContent = msg;
+          hintEl.textContent = "点击下方「🔧 测试麦克风」可实时查看电脑是否收到你的声音";
+          playTone("error");
+        };
+
+        recognition.onend = () => {
+          if (settled) return;
+          settled = true;
+          isRecording = false;
+          if (activeRecognition === recognition) activeRecognition = null;
+          if (recognitionAutoStopTimer) {
+            clearTimeout(recognitionAutoStopTimer);
+            recognitionAutoStopTimer = null;
+          }
+          if (waveAnimFrame) {
+            cancelAnimationFrame(waveAnimFrame);
+            waveAnimFrame = null;
+          }
+
+          micBtn.classList.remove("recording");
+          micBtn.textContent = "🎙️";
+          waveEl.classList.remove("active");
+          waveEl.querySelectorAll(".wave-bar").forEach(b => (b.style.height = "6px"));
+
+          if (hadFatalError && lastErrorCode === "aborted") return;
+
+          // Build candidate alternatives from accumulated final segments (or interim fallback)
+          let candidates = [];
+          if (finalSegments.length === 1 && lastFinalAlts && lastFinalAlts.length) {
+            candidates = lastFinalAlts;
+          } else if (finalSegments.length >= 1) {
+            const fullText = [...finalSegments, lastInterim].filter(Boolean).join(" ");
+            candidates = [{ transcript: fullText, confidence: 0.9 }];
+          } else if (lastInterim) {
+            candidates = [{ transcript: lastInterim, confidence: 0.85 }];
+          }
+
+          if (candidates.length) {
+            statusEl.textContent = "✅ 评分完成！想刷更高分可以再次点击绿色麦克风";
+            hintEl.textContent = "每次跟读都会自动记录你的历史最高百分比";
+            const evaluation = evaluatePronunciation(config.targetText, candidates);
+            config.onEvaluated(evaluation);
+          } else if (!hadFatalError) {
+            statusEl.textContent = "没有听清你说的英文，请靠近麦克风再试一次";
+            hintEl.textContent = "先点绿色麦克风，等看到「🟢 麦克风已开启」再开口读";
+          }
+        };
+
+        try {
+          recognition.start();
+        } catch (e) {
+          settled = true;
+          stopAllRecording(true);
+          micBtn.classList.remove("recording");
+          micBtn.textContent = "🎙️";
+          waveEl.classList.remove("active");
+          statusEl.textContent = "启动麦克风失败，请刷新页面后再试一次。";
+        }
+      }, 140);
+    }
+
+    async function testMicrophone(prefix) {
+      const outEl = document.getElementById(`${prefix}-micTestOut`);
+      if (!outEl) return;
+
+      if (isRecording) {
+        stopAllRecording(true);
+      }
+
+      if (micTestActive) {
+        stopMicTest();
+        outEl.textContent = "已停止麦克风测试。";
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        outEl.textContent = "当前浏览器不支持麦克风音量检测。";
+        return;
+      }
+
+      outEl.textContent = "正在连接麦克风...";
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        activeMediaStream = stream;
+        micTestActive = true;
+        const track = stream.getAudioTracks()[0];
+        const label = track?.label ? `（当前设备：${track.label}）` : "";
+
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        activeAudioCtx = new Ctx();
+        const src = activeAudioCtx.createMediaStreamSource(stream);
+        const analyser = activeAudioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+
+        let peak = 0;
+        const startTs = Date.now();
+        const tick = () => {
+          if (!micTestActive) return;
+          analyser.getByteTimeDomainData(data);
+          let sum = 0;
+          for (let i = 0; i < data.length; i++) {
+            const v = (data[i] - 128) / 128;
+            sum += v * v;
+          }
+          const rms = Math.sqrt(sum / data.length);
+          const pct = Math.min(100, Math.round(rms * 350));
+          if (pct > peak) peak = pct;
+
+          const elapsed = (Date.now() - startTs) / 1000;
+          if (elapsed < 4.5) {
+            const bars = "█".repeat(Math.max(1, Math.round(pct / 8)));
+            outEl.textContent = `🎤 请对着麦克风说话（剩 ${Math.ceil(4.5 - elapsed)} 秒）音量：${bars} ${pct}% ${label}`;
+            waveAnimFrame = requestAnimationFrame(tick);
+          } else {
+            stopMicTest();
+            if (peak >= 8) {
+              outEl.textContent = `✅ 麦克风工作正常！（最高音量 ${peak}%）${label} 现在可以点上方绿色麦克风录音评分啦。`;
+            } else {
+              outEl.textContent = `⚠️ 几乎没有收到声音（最高 ${peak}%）${label}。请检查 Windows 声音设置里是否选对了麦克风或是否静音。`;
+            }
+          }
+        };
+        tick();
+      } catch (e) {
+        stopMicTest();
+        outEl.textContent = "❌ 无法打开麦克风：请确认浏览器地址栏已允许麦克风权限。";
+      }
+    }
+
+    function renderMicWidgetHTML(prefix, phrase, allowSkip = false) {
+      const hasSpeech = !!SpeechRecognitionAPI;
+      return `
+        <div class="mic-panel">
+          <div class="mic-btn-wrap">
+            <button class="mic-btn" id="${prefix}-micBtn" onclick="triggerMic('${prefix}')" title="点击开始或停止录音">🎙️</button>
+            <div class="mic-pulse"></div>
+          </div>
+          <div class="mic-status" id="${prefix}-micStatus">
+            ${hasSpeech ? "点击上方绿色麦克风按钮，开始录音评分" : "当前浏览器不支持原生语音识别"}
+          </div>
+          <div class="mic-hint" id="${prefix}-micHint">
+            ${hasSpeech ? "看到「🟢 麦克风已开启」后直接读英文，说完停 1 秒会自动给出 0%–100% 评分" : "建议使用 Chrome / Edge 浏览器体验真实录音，或用下方自测模式"}
+          </div>
+
+          <div class="wave-bars" id="${prefix}-waveBars">
+            ${Array.from({ length: 12 }).map(() => `<div class="wave-bar"></div>`).join("")}
+          </div>
+
+          <div class="live-transcript en-font" id="${prefix}-liveTranscript"></div>
+          <div id="${prefix}-scoreArea"></div>
+
+          <div style="margin-top:10px; display:flex; flex-direction:column; align-items:center; gap:6px;">
+            <button class="btn btn-secondary" style="padding:6px 12px; font-size:12.5px;" onclick="testMicrophone('${prefix}')">🔧 听不到声音？点这里测试麦克风</button>
+            <div id="${prefix}-micTestOut" style="font-size:12px; color:var(--text-muted); max-width:520px;"></div>
+          </div>
+
+          <details class="notice-box">
+            <summary style="cursor:pointer; font-weight:700;">💡 没有麦克风或想手动测试评分算法？点这里展开</summary>
+            <div style="margin-top:6px;">你可以直接输入你读出来的英文（例如故意拼错一个词），看看系统如何计算百分比与逐词诊断：</div>
+            <div class="fallback-row">
+              <input type="text" id="${prefix}-manualInput" class="text-input en-font" placeholder="输入英文模拟发音，例如：${escapeAttr(phrase.en)}" onkeydown="if(event.key==='Enter') runManualEval('${prefix}')" />
+              <button class="btn btn-secondary" onclick="runManualEval('${prefix}')">模拟打分</button>
+            </div>
+          </details>
+        </div>
+      `;
+    }
+
+    function renderScoreCardHTML(prefix, result) {
+      const r = 36;
+      const circumference = 2 * Math.PI * r;
+      const offset = circumference * (1 - result.percentage / 100);
+
+      return `
+        <div class="score-card ${result.grade.tier}">
+          <div class="score-top">
+            <div class="score-ring">
+              <svg viewBox="0 0 88 88">
+                <circle class="score-ring-bg" cx="44" cy="44" r="${r}"></circle>
+                <circle
+                  class="score-ring-fg"
+                  cx="44" cy="44" r="${r}"
+                  style="stroke:${result.grade.color}; stroke-dasharray:${circumference}; stroke-dashoffset:${circumference};"
+                  data-target-offset="${offset}"
+                ></circle>
+              </svg>
+              <div class="score-ring-text">
+                <span class="score-pct" style="color:${result.grade.color}">${result.percentage}%</span>
+                <span class="score-pct-label">发音准确度</span>
+              </div>
+            </div>
+
+            <div class="score-info">
+              <div class="score-grade">${result.grade.emoji} ${result.grade.label}</div>
+              <div class="score-advice">${result.grade.advice}</div>
+              <div class="heard-line">
+                系统识别到你说了：<strong class="en-font" style="color:var(--text)">${escapeHtml(result.bestTranscript || "（未识别到清晰词语）")}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="word-diff">
+            <span style="font-size:12px; color:var(--text-muted); align-self:center; margin-right:4px;">逐词检查：</span>
+            ${result.wordResults.map(w => `
+              <span class="diff-chip en-font diff-${w.status}" title="${w.status === 'perfect' ? '发音准确' : w.status === 'close' ? '比较接近' : '需要加强'}">
+                ${escapeHtml(w.word)} ${w.status === "perfect" ? "✓" : w.status === "close" ? "~" : "!"}
+              </span>
+            `).join("")}
+          </div>
+
+          <div class="score-actions">
+            <button class="btn btn-soft" style="padding:7px 12px; font-size:13px;" onclick="triggerMic('${prefix}')">🔄 再读一次冲高分</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function animateScoreRing(container) {
+      const fg = container.querySelector(".score-ring-fg");
+      if (!fg) return;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          fg.style.strokeDashoffset = fg.dataset.targetOffset;
+        });
+      });
+    }
+
+    // Active mic context registry
+    const micHandlers = {};
+
+    function triggerMic(prefix) {
+      const cfg = micHandlers[prefix];
+      if (!cfg) return;
+      startVoiceCheck(cfg);
+    }
+
+    function runManualEval(prefix) {
+      const cfg = micHandlers[prefix];
+      const input = document.getElementById(`${prefix}-manualInput`);
+      if (!cfg || !input) return;
+      const val = input.value.trim();
+      if (!val) {
+        alert("请先输入一段英文内容再模拟评分。");
+        return;
+      }
+      const evaluation = evaluatePronunciation(cfg.targetText, [{ transcript: val, confidence: 0.92 }]);
+      cfg.onEvaluated(evaluation);
+    }
+
+    // =========================================================
+    // 6. LESSON STEP GENERATOR (Mixes Learn, Listen, Build, Speak!)
+    // =========================================================
+    function buildLessonSteps(lesson) {
+      const ps = lesson.phrases;
+      const steps = [];
+
+      // Phrase 0: Learn -> Speak
+      steps.push({ type: "learn", phrase: ps[0] });
+      steps.push({ type: "speak", phrase: ps[0], subtitle: "学完立刻开口试试看，系统会给你的发音打出百分比得分！" });
+
+      // Phrase 1: Learn -> Listen Quiz
+      steps.push({ type: "learn", phrase: ps[1] });
+      steps.push({ type: "listen", phrase: ps[1] });
+
+      // Phrase 2: Learn -> Speak
+      steps.push({ type: "learn", phrase: ps[2] });
+      steps.push({ type: "speak", phrase: ps[2], subtitle: "轮到开口跟读啦！大胆读出来，看看能拿百分之多少！" });
+
+      // Phrase 3: Learn -> Build Sentence / Match English
+      steps.push({ type: "learn", phrase: ps[3] });
+      steps.push({ type: ps[3].en.split(/\s+/).length >= 2 ? "build" : "listen", phrase: ps[3] });
+
+      // Phrase 4: Learn -> Speak
+      steps.push({ type: "learn", phrase: ps[4] });
+      steps.push({ type: "speak", phrase: ps[4], subtitle: "非常实用的一句！录下你的声音检验一下准确度吧。" });
+
+      // Final Speaking Review of Phrase 1 or 3 (which haven't been spoken yet)
+      const reviewPhrase = ps[1];
+      steps.push({
+        type: "speak",
+        phrase: reviewPhrase,
+        isChallenge: true,
+        subtitle: "最后一关 · 回顾口语挑战！还记得前面学过的这句怎么读吗？"
+      });
+
+      return steps;
+    }
+
+    // =========================================================
+    // 7. RENDER HOME, LESSON PLAYER, STUDIO, PHRASEBOOK
+    // =========================================================
+    function switchTab(tab) {
+      stopAllRecording();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      currentTab = tab;
+
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${tab}`).classList.add("active");
+
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+
+      if (tab === "home") renderHome();
+      if (tab === "studio") renderStudio();
+      if (tab === "dictionary") renderDictionary();
+      if (tab === "phrasebook") renderPhrasebook();
+    }
+
+    function renderHome() {
+      // Hero stats
+      const doneCount = Object.keys(progress.completedLessons).length;
+      const scoreValues = Object.values(progress.bestScores).filter(v => typeof v === "number");
+      const spokenCount = scoreValues.length;
+      const avgScore = spokenCount
+        ? Math.round(scoreValues.reduce((a, b) => a + b, 0) / spokenCount)
+        : null;
+
+      document.getElementById("statLessons").textContent = `${doneCount} / ${LESSONS.length}`;
+      document.getElementById("statSpoken").textContent = `${spokenCount} 个`;
+      document.getElementById("statAvgScore").textContent = avgScore !== null ? `${avgScore}%` : "--%";
+      document.getElementById("statAttempts").textContent = `${progress.attempts} 次`;
+      const homeDictEl = document.getElementById("homeDictCount");
+      if (homeDictEl) homeDictEl.textContent = DICTIONARY_WORDS.length;
+
+      const badge = document.getElementById("browserSpeechBadge");
+      if (SpeechRecognitionAPI) {
+        badge.textContent = "🎙️ 语音录音评分已就绪";
+      } else {
+        badge.textContent = "⚠️ 请用 Chrome/Edge 开启录音评分";
+      }
+
+      // Lesson grid
+      const grid = document.getElementById("lessonGrid");
+      grid.innerHTML = LESSONS.map(lesson => {
+        const isDone = !!progress.completedLessons[lesson.id];
+        const lessonScores = lesson.phrases
+          .map(p => progress.bestScores[p.id])
+          .filter(v => typeof v === "number");
+        const lessonAvg = lessonScores.length
+          ? Math.round(lessonScores.reduce((a, b) => a + b, 0) / lessonScores.length)
+          : null;
+
+        return `
+          <div class="lesson-card">
+            <div class="lesson-card-top">
+              <div class="lesson-icon">${lesson.icon}</div>
+              <div class="lesson-meta">
+                <span class="lesson-tag ${isDone ? 'done' : ''}">${isDone ? '✓ 已完成' : lesson.level}</span>
+                <div class="lesson-title">${lesson.title}</div>
+                <div class="lesson-sub">${lesson.subtitle}</div>
+              </div>
+            </div>
+
+            <div class="lesson-preview">
+              ${lesson.phrases.map(p => `<span class="preview-pill en-font">${escapeHtml(p.en)}</span>`).join("")}
+            </div>
+
+            <div class="lesson-footer">
+              <div class="lesson-score-mini">
+                ${lessonAvg !== null
+                  ? `平均发音：<strong>${lessonAvg}%</strong>`
+                  : `含 4 次录音评分`}
+              </div>
+              <button class="btn ${isDone ? 'btn-soft' : 'btn-primary'}" onclick="startLesson('${lesson.id}')">
+                ${isDone ? "重新练习" : "开始学习 →"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startLesson(lessonId) {
+      const lesson = LESSONS.find(l => l.id === lessonId);
+      if (!lesson) return;
+      activeLesson = lesson;
+      lessonSteps = buildLessonSteps(lesson);
+      currentStepIdx = 0;
+      lessonSessionScores = [];
+      lessonQuizCorrect = 0;
+      lessonQuizTotal = 0;
+
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-lesson").classList.add("active");
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+
+      renderLessonStep();
+    }
+
+    function exitLesson() {
+      stopAllRecording();
+      switchTab("home");
+    }
+
+    function renderLessonStep() {
+      stopAllRecording();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
+      const total = lessonSteps.length;
+      const pct = Math.round(((currentStepIdx) / total) * 100);
+      document.getElementById("lessonProgressFill").style.width = `${pct}%`;
+      document.getElementById("lessonStepCounter").textContent = `${Math.min(currentStepIdx + 1, total)} / ${total}`;
+
+      const stage = document.getElementById("lessonStage");
+
+      // Completed all steps -> Summary
+      if (currentStepIdx >= total) {
+        renderLessonSummary(stage);
+        return;
+      }
+
+      const step = lessonSteps[currentStepIdx];
+      const p = step.phrase;
+
+      if (step.type === "learn") {
+        stage.innerHTML = `
+          <div class="mode-badge mode-learn">📘 学习新表达 · 听一听记一记</div>
+          <div class="target-en en-font">${escapeHtml(p.en)}</div>
+          <div class="target-ipa">${escapeHtml(p.ipa)}</div>
+          <div class="target-zh">${escapeHtml(p.zh)}</div>
+
+          <div class="audio-row">
+            <button class="btn btn-primary" onclick="speakEnglish('${escapeJs(p.en)}', 1.0)">🔊 标准朗读</button>
+            <button class="btn btn-soft" onclick="speakEnglish('${escapeJs(p.en)}', 0.68)">🐢 慢速清晰 (0.7x)</button>
+          </div>
+
+          <div class="tip-box">
+            <span>💡</span>
+            <div><strong>发音小贴士：</strong>${escapeHtml(p.tip)}</div>
+          </div>
+
+          <div class="stage-footer">
+            <span style="font-size:13px; color:var(--text-muted);">建议至少听 2 遍并小声默念</span>
+            <button class="btn btn-primary btn-lg" onclick="nextLessonStep()">记住了，下一步 →</button>
+          </div>
+        `;
+        setTimeout(() => speakEnglish(p.en, 0.95), 250);
+      } else if (step.type === "listen") {
+        // Pick 3 distractors from other phrases
+        const others = shuffleArray(ALL_PHRASES.filter(x => x.id !== p.id)).slice(0, 3);
+        const choices = shuffleArray([p, ...others]);
+        stage.innerHTML = `
+          <div class="mode-badge mode-listen">🎧 听力小测验 · 听英文选中文</div>
+          <div style="font-size:18px; font-weight:800; margin-bottom:10px;">点击播放音频，选出你听到的正确中文意思：</div>
+
+          <div class="audio-row">
+            <button class="btn btn-primary btn-lg" onclick="speakEnglish('${escapeJs(p.en)}', 0.95)">🔊 播放英文语音</button>
+            <button class="btn btn-amber" onclick="speakEnglish('${escapeJs(p.en)}', 0.68)">🐢 慢速再听一遍</button>
+          </div>
+
+          <div class="options-grid" id="listenOptions">
+            ${choices.map((c, idx) => `
+              <button class="option-btn" data-id="${c.id}" onclick="checkListenAnswer('${c.id}', '${p.id}', this)">
+                <span>${idx + 1}. ${escapeHtml(c.zh)}</span>
+              </button>
+            `).join("")}
+          </div>
+
+          <div id="stepFeedback"></div>
+
+          <div class="stage-footer">
+            <span style="font-size:13px; color:var(--text-muted);">答对后即可继续</span>
+            <button class="btn btn-primary btn-lg" id="nextStepBtn" disabled onclick="nextLessonStep()">下一题 →</button>
+          </div>
+        `;
+        setTimeout(() => speakEnglish(p.en, 0.92), 260);
+      } else if (step.type === "build") {
+        const words = p.en.split(/\s+/);
+        const shuffled = shuffleArray(words.map((w, idx) => ({ w, id: idx })));
+        window._builderState = {
+          target: p.en,
+          targetWords: words,
+          pool: shuffled,
+          selected: [],
+          solved: false
+        };
+
+        stage.innerHTML = `
+          <div class="mode-badge mode-build">🧩 词块拼句 · 按顺序组成英文</div>
+          <div style="font-size:14px; color:var(--text-muted); margin-bottom:4px;">请拼出下面这句话的英文表达：</div>
+          <div class="target-zh" style="margin-bottom:8px;">「${escapeHtml(p.zh)}」</div>
+          <div class="audio-row" style="margin:8px 0 12px;">
+            <button class="btn btn-soft" style="padding:7px 13px; font-size:13px;" onclick="speakEnglish('${escapeJs(p.en)}', 0.85)">🔊 听一下语音提示</button>
+          </div>
+
+          <div class="builder-answer" id="builderAnswer">
+            <span style="color:#94a3b8; font-size:14px;">点击下方英文词块，按正确语序拼成完整句子...</span>
+          </div>
+
+          <div class="builder-pool" id="builderPool"></div>
+          <div id="stepFeedback"></div>
+
+          <div class="stage-footer">
+            <button class="btn btn-secondary" onclick="clearBuilder()">↺ 清空重选</button>
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-amber" id="checkBuildBtn" onclick="checkBuilderAnswer()">检查答案</button>
+              <button class="btn btn-primary btn-lg" id="nextStepBtn" style="display:none;" onclick="nextLessonStep()">下一题 →</button>
+            </div>
+          </div>
+        `;
+        renderBuilderUI();
+      } else if (step.type === "speak") {
+        const prefix = "lessonSpeak";
+        const bestPrev = progress.bestScores[p.id];
+        stage.innerHTML = `
+          <div class="mode-badge mode-speak">
+            ${step.isChallenge ? "🏆 口语终极挑战 · 录音百分比评分" : "🎙️ 开口跟读评测 · 录音百分比评分"}
+          </div>
+          <div style="font-size:13.5px; color:var(--text-muted); margin-bottom:10px;">${escapeHtml(step.subtitle)}</div>
+
+          <div class="target-en en-font">${escapeHtml(p.en)}</div>
+          <div class="target-ipa">${escapeHtml(p.ipa)}</div>
+          <div class="target-zh" style="margin-bottom:10px;">
+            ${escapeHtml(p.zh)}
+            ${typeof bestPrev === "number" ? `<span class="score-pill high" style="margin-left:8px; vertical-align:middle;">历史最高 ${bestPrev}%</span>` : ""}
+          </div>
+
+          <div class="audio-row">
+            <button class="btn btn-soft" onclick="speakEnglish('${escapeJs(p.en)}', 1.0)">🔊 听标准示范</button>
+            <button class="btn btn-secondary" onclick="speakEnglish('${escapeJs(p.en)}', 0.68)">🐢 听慢速示范</button>
+          </div>
+
+          ${renderMicWidgetHTML(prefix, p, true)}
+
+          <div class="tip-box">
+            <span>💡</span>
+            <div><strong>发音小贴士：</strong>${escapeHtml(p.tip)}</div>
+          </div>
+
+          <div class="stage-footer">
+            <button class="btn btn-secondary" style="font-size:13px;" onclick="nextLessonStep()">暂时不方便说话，跳过 →</button>
+            <button class="btn btn-primary btn-lg" id="lessonSpeakNextBtn" disabled onclick="nextLessonStep()">完成跟读，继续 →</button>
+          </div>
+        `;
+
+        micHandlers[prefix] = {
+          prefix,
+          targetText: p.en,
+          onEvaluated: result => {
+            recordPhraseScore(p.id, result.percentage);
+            lessonSessionScores.push({ en: p.en, zh: p.zh, pct: result.percentage });
+
+            const area = document.getElementById(`${prefix}-scoreArea`);
+            area.innerHTML = renderScoreCardHTML(prefix, result);
+            animateScoreRing(area);
+
+            const nextBtn = document.getElementById("lessonSpeakNextBtn");
+            if (nextBtn) {
+              nextBtn.disabled = false;
+              nextBtn.textContent = result.percentage >= 75 ? "太棒了！下一题 →" : "继续下一题 →";
+            }
+            playTone(result.percentage >= 75 ? "success" : result.percentage >= 50 ? "ok" : "error");
+          }
+        };
+      }
+    }
+
+    function checkListenAnswer(chosenId, correctId, btnEl) {
+      const container = document.getElementById("listenOptions");
+      if (container.dataset.locked === "1") return;
+      container.dataset.locked = "1";
+      lessonQuizTotal++;
+
+      const isRight = chosenId === correctId;
+      const correctPhrase = ALL_PHRASES.find(x => x.id === correctId);
+
+      container.querySelectorAll(".option-btn").forEach(b => {
+        b.disabled = true;
+        if (b.dataset.id === correctId) b.classList.add("correct");
+      });
+
+      const fb = document.getElementById("stepFeedback");
+      if (isRight) {
+        lessonQuizCorrect++;
+        playTone("success");
+        fb.innerHTML = `<div class="feedback-banner ok"><span>✅ 回答正确！<span class="en-font">${escapeHtml(correctPhrase.en)}</span> = ${escapeHtml(correctPhrase.zh)}</span></div>`;
+      } else {
+        btnEl.classList.add("wrong");
+        playTone("error");
+        fb.innerHTML = `<div class="feedback-banner err"><span>❌ 差一点点！正确意思是：${escapeHtml(correctPhrase.zh)}（<span class="en-font">${escapeHtml(correctPhrase.en)}</span>）</span></div>`;
+      }
+
+      document.getElementById("nextStepBtn").disabled = false;
+    }
+
+    function renderBuilderUI() {
+      const st = window._builderState;
+      const ansEl = document.getElementById("builderAnswer");
+      const poolEl = document.getElementById("builderPool");
+
+      if (!st.selected.length) {
+        ansEl.innerHTML = `<span style="color:#94a3b8; font-size:14px;">点击下方英文词块，按正确语序拼成完整句子...</span>`;
+      } else {
+        ansEl.innerHTML = st.selected.map((item, idx) => `
+          <button class="word-tile en-font selected" onclick="removeBuilderWord(${idx})">${escapeHtml(item.w)}</button>
+        `).join("");
+      }
+
+      poolEl.innerHTML = st.pool.map(item => {
+        const isUsed = st.selected.some(s => s.id === item.id);
+        return `
+          <button class="word-tile en-font ${isUsed ? 'used' : ''}" onclick="addBuilderWord(${item.id})">${escapeHtml(item.w)}</button>
+        `;
+      }).join("");
+    }
+
+    function addBuilderWord(id) {
+      const st = window._builderState;
+      if (st.solved) return;
+      const item = st.pool.find(x => x.id === id);
+      if (item && !st.selected.some(s => s.id === id)) {
+        st.selected.push(item);
+        renderBuilderUI();
+      }
+    }
+
+    function removeBuilderWord(idx) {
+      const st = window._builderState;
+      if (st.solved) return;
+      st.selected.splice(idx, 1);
+      renderBuilderUI();
+    }
+
+    function clearBuilder() {
+      const st = window._builderState;
+      if (st.solved) return;
+      st.selected = [];
+      document.getElementById("stepFeedback").innerHTML = "";
+      renderBuilderUI();
+    }
+
+    function checkBuilderAnswer() {
+      const st = window._builderState;
+      if (!st.selected.length) return;
+      const built = st.selected.map(x => x.w).join(" ");
+      const fb = document.getElementById("stepFeedback");
+      lessonQuizTotal++;
+
+      if (built.toLowerCase() === st.target.toLowerCase()) {
+        st.solved = true;
+        lessonQuizCorrect++;
+        playTone("success");
+        speakEnglish(st.target, 0.95);
+        fb.innerHTML = `<div class="feedback-banner ok"><span>✅ 拼接完全正确！<strong class="en-font">${escapeHtml(st.target)}</strong></span></div>`;
+        document.getElementById("checkBuildBtn").style.display = "none";
+        document.getElementById("nextStepBtn").style.display = "inline-flex";
+      } else {
+        playTone("error");
+        fb.innerHTML = `<div class="feedback-banner err"><span>❌ 语序还不太对哦，可以点上方按钮听一下提示再调整！</span></div>`;
+      }
+    }
+
+    function nextLessonStep() {
+      currentStepIdx++;
+      renderLessonStep();
+    }
+
+    function renderLessonSummary(stage) {
+      document.getElementById("lessonProgressFill").style.width = "100%";
+      document.getElementById("lessonStepCounter").textContent = "已完成";
+
+      progress.completedLessons[activeLesson.id] = Date.now();
+      saveProgress();
+      playTone("success");
+
+      const speakAvg = lessonSessionScores.length
+        ? Math.round(lessonSessionScores.reduce((a, b) => a + b.pct, 0) / lessonSessionScores.length)
+        : null;
+
+      stage.innerHTML = `
+        <div class="summary-box">
+          <div class="summary-trophy">🎉</div>
+          <h2 style="font-size:24px; font-weight:900; margin-bottom:6px;">恭喜完成「${escapeHtml(activeLesson.title)}」！</h2>
+          <p style="color:var(--text-muted); font-size:14px;">你又掌握了 5 个超实用的初学者英语表达，迈出了很棒的一步！</p>
+
+          <div class="summary-stats">
+            <div class="summary-stat">
+              <div class="val">${speakAvg !== null ? speakAvg + "%" : "已跳过"}</div>
+              <div class="lbl">本课平均发音得分</div>
+            </div>
+            <div class="summary-stat">
+              <div class="val">${lessonSessionScores.length} 次</div>
+              <div class="lbl">完成录音评测</div>
+            </div>
+            <div class="summary-stat">
+              <div class="val">5 句</div>
+              <div class="lbl">掌握核心短语</div>
+            </div>
+          </div>
+
+          ${lessonSessionScores.length ? `
+            <div style="text-align:left; background:var(--surface-soft); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:20px;">
+              <div style="font-weight:800; font-size:14px; margin-bottom:8px;">🎙️ 本课录音得分记录：</div>
+              ${lessonSessionScores.map(s => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px dashed var(--border); font-size:14px;">
+                  <span><strong class="en-font">${escapeHtml(s.en)}</strong> <span style="color:var(--text-muted); font-size:12px;">${escapeHtml(s.zh)}</span></span>
+                  <span class="score-pill ${s.pct >= 80 ? 'high' : 'mid'}">${s.pct}%</span>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+
+          <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-lg" onclick="startLesson('${activeLesson.id}')">🔄 再练一遍本课</button>
+            <button class="btn btn-primary btn-lg" onclick="exitLesson()">返回课程列表 →</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function recordPhraseScore(phraseId, pct) {
+      progress.attempts = (progress.attempts || 0) + 1;
+      if (phraseId && !phraseId.startsWith("custom_")) {
+        const prev = progress.bestScores[phraseId];
+        if (typeof prev !== "number" || pct > prev) {
+          progress.bestScores[phraseId] = pct;
+        }
+      }
+      saveProgress();
+    }
+
+    // =========================================================
+    // 8. FREE SPEAKING STUDIO
+    // =========================================================
+    function renderStudio() {
+      const list = document.getElementById("studioPhraseList");
+      list.innerHTML = ALL_PHRASES.map(p => {
+        const sc = progress.bestScores[p.id];
+        const active = studioCurrentPhrase && studioCurrentPhrase.id === p.id;
+        return `
+          <button class="phrase-item ${active ? 'active' : ''}" onclick="selectStudioPhrase('${p.id}')">
+            <div>
+              <div class="phrase-item-en en-font">${escapeHtml(p.en)}</div>
+              <div class="phrase-item-zh">${escapeHtml(p.zh)}</div>
+            </div>
+            ${typeof sc === "number"
+              ? `<span class="score-pill ${sc >= 80 ? 'high' : 'mid'}">${sc}%</span>`
+              : `<span class="score-pill">未测</span>`}
+          </button>
+        `;
+      }).join("");
+
+      renderStudioStage();
+    }
+
+    function selectStudioPhrase(id) {
+      stopAllRecording();
+      const found = ALL_PHRASES.find(p => p.id === id);
+      if (found) {
+        studioCurrentPhrase = found;
+        renderStudio();
+      }
+    }
+
+    function selectCustomPhrase() {
+      const inp = document.getElementById("customEnglishInput");
+      const text = inp.value.trim();
+      if (!text) {
+        alert("请先输入你想练习的英文单词或句子！");
+        return;
+      }
+      stopAllRecording();
+      studioCurrentPhrase = {
+        id: "custom_" + Date.now(),
+        en: text,
+        ipa: "自定义练习句子",
+        zh: "自由口语跟读练习",
+        tip: "先点击「听标准示范」熟悉节奏和连读，再点击麦克风测试你的发音准确度！"
+      };
+      renderStudio();
+    }
+
+    function renderStudioStage() {
+      const p = studioCurrentPhrase;
+      const prefix = "studioSpeak";
+      const stage = document.getElementById("studioStage");
+      const best = progress.bestScores[p.id];
+
+      const isDictItem = p.id && p.id.startsWith("dict_");
+
+      stage.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <div class="mode-badge mode-speak" style="margin-bottom:0;">
+            ${isDictItem ? "🔤 常用词典 · 单次录音评分" : "🎙️ 专项口语评分 · 随时反复跟读"}
+          </div>
+          ${isDictItem ? `
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-secondary" style="padding:6px 11px; font-size:12.5px;" onclick="switchTab('dictionary')">← 回词典</button>
+              <button class="btn btn-amber" style="padding:6px 11px; font-size:12.5px;" onclick="randomDictPractice()">🎲 换一个词</button>
+            </div>
+          ` : ""}
+        </div>
+        <div class="target-en en-font">${escapeHtml(p.en)}</div>
+        <div class="target-ipa">${escapeHtml(p.ipa)}</div>
+        <div class="target-zh">
+          ${p.pos ? `<span class="pos-badge">${escapeHtml(p.pos)}</span>` : ""}${escapeHtml(p.zh)}
+          ${typeof best === "number" ? `<span class="score-pill high" style="margin-left:8px; vertical-align:middle;">最高记录 ${best}%</span>` : ""}
+        </div>
+
+        <div class="audio-row">
+          <button class="btn btn-primary" onclick="speakEnglish('${escapeJs(p.en)}', 1.0)">🔊 标准朗读</button>
+          <button class="btn btn-soft" onclick="speakEnglish('${escapeJs(p.en)}', 0.68)">🐢 慢速清晰 (0.7x)</button>
+        </div>
+
+        ${renderMicWidgetHTML(prefix, p, false)}
+
+        <div class="tip-box">
+          <span>💡</span>
+          <div><strong>练习建议：</strong>${escapeHtml(p.tip)}</div>
+        </div>
+      `;
+
+      micHandlers[prefix] = {
+        prefix,
+        targetText: p.en,
+        onEvaluated: result => {
+          recordPhraseScore(p.id, result.percentage);
+          const area = document.getElementById(`${prefix}-scoreArea`);
+          area.innerHTML = renderScoreCardHTML(prefix, result);
+          animateScoreRing(area);
+          playTone(result.percentage >= 75 ? "success" : result.percentage >= 50 ? "ok" : "error");
+          // Update sidebar badge quietly
+          const list = document.getElementById("studioPhraseList");
+          if (list) {
+            list.querySelectorAll(".phrase-item").forEach((el, idx) => {
+              const ph = ALL_PHRASES[idx];
+              if (ph && ph.id === p.id) {
+                const pill = el.querySelector(".score-pill");
+                const bestNow = progress.bestScores[p.id];
+                if (pill && typeof bestNow === "number") {
+                  pill.textContent = `${bestNow}%`;
+                  pill.className = `score-pill ${bestNow >= 80 ? 'high' : 'mid'}`;
+                }
+              }
+            });
+          }
+        }
+      };
+    }
+
+    // =========================================================
+    // 8B. COMMON WORDS DICTIONARY VIEW
+    // =========================================================
+    function getFilteredDictWords() {
+      const q = dictSearchQuery.trim().toLowerCase();
+      return DICTIONARY_WORDS.filter(w => {
+        if (dictOnlyStarred && !progress.bookmarks?.[w.id]) return false;
+        if (dictCategory !== "all" && w.cat !== dictCategory) return false;
+        if (dictLetter !== "all" && w.letter !== dictLetter) return false;
+        if (q) {
+          const hitEn = w.en.toLowerCase().includes(q);
+          const hitZh = w.zh.toLowerCase().includes(q);
+          const hitPos = w.pos.includes(q);
+          if (!hitEn && !hitZh && !hitPos) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderDictionary() {
+      // Bookmark button count
+      const starCount = Object.values(progress.bookmarks || {}).filter(Boolean).length;
+      const starBtn = document.getElementById("dictStarFilterBtn");
+      if (starBtn) {
+        starBtn.textContent = dictOnlyStarred ? `⭐ 正在看收藏 (${starCount})` : `⭐ 只看生词收藏 (${starCount})`;
+        starBtn.className = `btn ${dictOnlyStarred ? "btn-primary" : "btn-amber"}`;
+      }
+
+      // Clear search button visibility
+      const clearBtn = document.getElementById("dictClearBtn");
+      if (clearBtn) clearBtn.classList.toggle("show", dictSearchQuery.length > 0);
+
+      // Category pills
+      const catEl = document.getElementById("dictCategoryFilters");
+      catEl.innerHTML = DICTIONARY_CATEGORIES.map(c => {
+        const cnt = c.id === "all"
+          ? DICTIONARY_WORDS.length
+          : DICTIONARY_WORDS.filter(w => w.cat === c.id).length;
+        return `
+          <button class="filter-pill ${dictCategory === c.id ? "active" : ""}" onclick="setDictCategory('${c.id}')">
+            ${c.icon} ${c.label} (${cnt})
+          </button>
+        `;
+      }).join("");
+
+      // A-Z bar
+      const azEl = document.getElementById("dictAzBar");
+      const letters = ["all", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
+      azEl.innerHTML = letters.map(l => `
+        <button class="az-btn ${dictLetter === l ? "active" : ""}" onclick="setDictLetter('${l}')">
+          ${l === "all" ? "全部" : l}
+        </button>
+      `).join("");
+
+      const matches = getFilteredDictWords();
+      const shown = matches.slice(0, dictDisplayLimit);
+
+      const countEl = document.getElementById("dictCountLabel");
+      countEl.innerHTML = `共收录 <strong>${DICTIONARY_WORDS.length}</strong> 个高频常用词 · 当前匹配 <strong>${matches.length}</strong> 个`;
+
+      const grid = document.getElementById("dictGrid");
+      if (!matches.length) {
+        grid.innerHTML = `
+          <div style="grid-column:1/-1; text-align:center; padding:42px 20px; background:var(--surface); border:1px dashed var(--border); border-radius:16px; color:var(--text-muted);">
+            <div style="font-size:32px; margin-bottom:8px;">🔎</div>
+            <div style="font-weight:700; margin-bottom:6px;">没有找到匹配的常用词</div>
+            <div style="font-size:13px;">试试清空搜索词、切换「全部词汇」分类，或在「口语评分室」直接输入任意自定义单词练习！</div>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = shown.map(w => {
+          const sc = progress.bestScores[w.id];
+          const starred = !!progress.bookmarks?.[w.id];
+          return `
+            <div class="dict-card">
+              <div class="dict-card-head">
+                <div>
+                  <div class="dict-word en-font">${escapeHtml(w.en)}</div>
+                  <div class="dict-ipa">${escapeHtml(w.ipa)}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  ${typeof sc === "number" ? `<span class="score-pill ${sc >= 80 ? 'high' : 'mid'}">${sc}%</span>` : ""}
+                  <button class="star-btn ${starred ? 'starred' : ''}" title="${starred ? '取消收藏' : '加入生词收藏'}" onclick="toggleDictBookmark('${w.id}')">
+                    ${starred ? "★" : "☆"}
+                  </button>
+                </div>
+              </div>
+
+              <div class="dict-zh">
+                <span class="pos-badge">${escapeHtml(w.pos)}</span>${escapeHtml(w.zh)}
+              </div>
+
+              <div class="dict-card-actions">
+                <button class="btn btn-soft" style="padding:6px 10px; font-size:12px;" onclick="speakEnglish('${escapeJs(w.en)}', 1.0)">🔊 朗读</button>
+                <button class="btn btn-secondary" style="padding:6px 10px; font-size:12px;" onclick="speakEnglish('${escapeJs(w.en)}', 0.68)">🐢 慢速</button>
+                <button class="btn btn-primary" style="padding:6px 10px; font-size:12px; margin-left:auto;" onclick="practiceDictWord('${w.id}')">🎙️ 录音</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const moreArea = document.getElementById("dictLoadMoreArea");
+      if (matches.length > shown.length) {
+        const remaining = matches.length - shown.length;
+        moreArea.innerHTML = `
+          <button class="btn btn-secondary btn-lg" onclick="loadMoreDictWords()">
+            显示更多单词（还有 ${remaining} 个）
+          </button>
+        `;
+      } else {
+        moreArea.innerHTML = "";
+      }
+    }
+
+    function onDictSearchInput() {
+      const inp = document.getElementById("dictSearchInput");
+      dictSearchQuery = inp ? inp.value : "";
+      dictDisplayLimit = 60;
+      renderDictionary();
+    }
+
+    function clearDictSearch() {
+      const inp = document.getElementById("dictSearchInput");
+      if (inp) inp.value = "";
+      dictSearchQuery = "";
+      dictDisplayLimit = 60;
+      renderDictionary();
+    }
+
+    function setDictCategory(cat) {
+      dictCategory = cat;
+      dictDisplayLimit = 60;
+      renderDictionary();
+    }
+
+    function setDictLetter(letter) {
+      dictLetter = letter;
+      dictDisplayLimit = 60;
+      renderDictionary();
+    }
+
+    function toggleDictStarFilter() {
+      dictOnlyStarred = !dictOnlyStarred;
+      dictDisplayLimit = 60;
+      renderDictionary();
+    }
+
+    function toggleDictBookmark(id) {
+      if (!progress.bookmarks) progress.bookmarks = {};
+      if (progress.bookmarks[id]) {
+        delete progress.bookmarks[id];
+      } else {
+        progress.bookmarks[id] = true;
+      }
+      saveProgress();
+      renderDictionary();
+    }
+
+    function loadMoreDictWords() {
+      dictDisplayLimit += 80;
+      renderDictionary();
+    }
+
+    function practiceDictWord(id) {
+      const found = DICTIONARY_WORDS.find(w => w.id === id);
+      if (!found) return;
+      studioCurrentPhrase = found;
+      switchTab("studio");
+    }
+
+    function randomDictPractice() {
+      const pool = getFilteredDictWords();
+      const source = pool.length ? pool : DICTIONARY_WORDS;
+      const pick = source[Math.floor(Math.random() * source.length)];
+      if (!pick) return;
+      studioCurrentPhrase = pick;
+      switchTab("studio");
+      setTimeout(() => speakEnglish(pick.en, 0.95), 250);
+    }
+
+    // =========================================================
+    // 9. PHRASEBOOK VIEW
+    // =========================================================
+    function renderPhrasebook() {
+      const filtersEl = document.getElementById("phrasebookFilters");
+      filtersEl.innerHTML = [
+        { id: "all", label: `全部 (${ALL_PHRASES.length})` },
+        ...LESSONS.map(l => ({ id: l.id, label: `${l.icon} ${l.title.replace(/^第\d课：/, "")}` }))
+      ].map(f => `
+        <button class="filter-pill ${phrasebookFilter === f.id ? 'active' : ''}" onclick="setPhrasebookFilter('${f.id}')">
+          ${f.label}
+        </button>
+      `).join("");
+
+      const filtered = phrasebookFilter === "all"
+        ? ALL_PHRASES
+        : ALL_PHRASES.filter(p => p.lessonId === phrasebookFilter);
+
+      const grid = document.getElementById("phrasebookGrid");
+      grid.innerHTML = filtered.map(p => {
+        const sc = progress.bestScores[p.id];
+        return `
+          <div class="pb-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div class="en-font" style="font-size:19px; font-weight:800;">${escapeHtml(p.en)}</div>
+                <div style="font-size:13px; color:var(--primary-dark);">${escapeHtml(p.ipa)}</div>
+              </div>
+              <span class="score-pill ${typeof sc === 'number' ? (sc >= 80 ? 'high' : 'mid') : ''}">
+                ${typeof sc === "number" ? `最高 ${sc}%` : "待跟读"}
+              </span>
+            </div>
+            <div style="font-size:15px; font-weight:700; color:#334155;">${escapeHtml(p.zh)}</div>
+            <div style="font-size:12.5px; color:var(--text-muted);">${escapeHtml(p.tip)}</div>
+            <div style="display:flex; gap:8px; margin-top:auto; padding-top:8px;">
+              <button class="btn btn-soft" style="padding:7px 11px; font-size:12.5px;" onclick="speakEnglish('${escapeJs(p.en)}', 1.0)">🔊 朗读</button>
+              <button class="btn btn-secondary" style="padding:7px 11px; font-size:12.5px;" onclick="speakEnglish('${escapeJs(p.en)}', 0.68)">🐢 慢速</button>
+              <button class="btn btn-primary" style="padding:7px 11px; font-size:12.5px; margin-left:auto;" onclick="practiceInStudio('${p.id}')">🎙️ 去评分</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setPhrasebookFilter(id) {
+      phrasebookFilter = id;
+      renderPhrasebook();
+    }
+
+    function practiceInStudio(id) {
+      const found = ALL_PHRASES.find(p => p.id === id);
+      if (found) studioCurrentPhrase = found;
+      switchTab("studio");
+    }
+
+    function resetProgressConfirm() {
+      if (confirm("确定要清空所有已完成的课程记录、生词收藏和发音最高分吗？")) {
+        progress = { completedLessons: {}, bestScores: {}, bookmarks: {}, attempts: 0, sfxEnabled: progress.sfxEnabled };
+        saveProgress();
+        renderPhrasebook();
+        renderHome();
+      }
+    }
+
+    // =========================================================
+    // 10. HELPERS & MODAL
+    // =========================================================
+    function openHelp() {
+      document.getElementById("helpModal").classList.add("open");
+    }
+
+    function closeHelp() {
+      document.getElementById("helpModal").classList.remove("open");
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    function escapeJs(str) {
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    // Initial boot
+    updateSfxButton();
+    renderHome();
+  </script>
+</body>
+</html>
