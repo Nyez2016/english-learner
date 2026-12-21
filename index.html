@@ -3102,9 +3102,11 @@
     // 5. VOICE RECORDING + RELIABLE SPEECH RECOGNITION CONTROLLER
     // =========================================================
     let recognitionAutoStopTimer = null;
-    let recognitionStartTimer = null;
+    let recognitionRetryTimer = null;
     let countdownInterval = null;
     let inCountdown = false;
+    let userStoppedRecording = false;
+    let lastMicClickTs = 0;
     let micTestActive = false;
 
     function clearVoiceTimers() {
@@ -3112,9 +3114,9 @@
         clearTimeout(recognitionAutoStopTimer);
         recognitionAutoStopTimer = null;
       }
-      if (recognitionStartTimer) {
-        clearTimeout(recognitionStartTimer);
-        recognitionStartTimer = null;
+      if (recognitionRetryTimer) {
+        clearTimeout(recognitionRetryTimer);
+        recognitionRetryTimer = null;
       }
       if (countdownInterval) {
         clearInterval(countdownInterval);
@@ -3129,6 +3131,10 @@
         cancelAnimationFrame(waveAnimFrame);
         waveAnimFrame = null;
       }
+      if (activeMediaRecorder && activeMediaRecorder.state !== "inactive") {
+        try { activeMediaRecorder.stop(); } catch (e) {}
+      }
+      activeMediaRecorder = null;
       if (activeMediaStream) {
         activeMediaStream.getTracks().forEach(t => t.stop());
         activeMediaStream = null;
@@ -3145,6 +3151,7 @@
     }
 
     function stopAllRecording(forceAbort = true) {
+      userStoppedRecording = true;
       isRecording = false;
       clearVoiceTimers();
       if (activeRecognition) {
@@ -3177,22 +3184,38 @@
       step();
     }
 
+    function resetMicVisuals(prefix) {
+      const micBtn = document.getElementById(`${prefix}-micBtn`);
+      const waveEl = document.getElementById(`${prefix}-waveBars`);
+      if (micBtn) {
+        micBtn.classList.remove("recording", "countdown");
+        micBtn.textContent = "🎙️";
+      }
+      if (waveEl) {
+        waveEl.classList.remove("active");
+        waveEl.querySelectorAll(".wave-bar").forEach(b => (b.style.height = "6px"));
+      }
+    }
+
     function startVoiceCheck(config) {
+      // Debounce accidental double-click within 300ms
+      const nowTs = Date.now();
+      if (nowTs - lastMicClickTs < 300) return;
+      lastMicClickTs = nowTs;
+
       // config: { targetText, prefix, onEvaluated(result) }
       const micBtn = document.getElementById(`${config.prefix}-micBtn`);
       const statusEl = document.getElementById(`${config.prefix}-micStatus`);
       const hintEl = document.getElementById(`${config.prefix}-micHint`);
       const liveEl = document.getElementById(`${config.prefix}-liveTranscript`);
       const waveEl = document.getElementById(`${config.prefix}-waveBars`);
+      const diagEl = document.getElementById(`${config.prefix}-micDiag`);
 
       // If currently in countdown or recording, handle cancel vs finish gracefully
       if (isRecording) {
         if (inCountdown && !liveEl.textContent.trim()) {
           stopAllRecording(true);
-          micBtn.classList.remove("recording", "countdown");
-          micBtn.textContent = "🎙️";
-          waveEl.classList.remove("active");
-          waveEl.querySelectorAll(".wave-bar").forEach(b => (b.style.height = "6px"));
+          resetMicVisuals(config.prefix);
           statusEl.textContent = "已取消倒计时，点击绿色麦克风可重新开始";
           hintEl.textContent = "点击后会倒计时 3 秒（同时提前预热麦克风），让您从容开口";
           return;
@@ -3202,17 +3225,17 @@
           stopAllRecording(false);
         } else {
           stopAllRecording(true);
-          micBtn.classList.remove("recording", "countdown");
-          micBtn.textContent = "🎙️";
-          waveEl.classList.remove("active");
+          resetMicVisuals(config.prefix);
           statusEl.textContent = "已取消，点击绿色麦克风可重新开始";
         }
         return;
       }
 
+      if (diagEl) diagEl.innerHTML = "";
+
       if (!SpeechRecognitionAPI) {
         statusEl.textContent = "当前浏览器不支持自动语音识别";
-        hintEl.textContent = "请改用最新版 Chrome 或 Edge 浏览器，或使用下方「输入自测」功能。";
+        hintEl.textContent = "请改用最新版 Chrome 或 Edge 浏览器，或使用下方「离线录音对比 / 输入自测」功能。";
         return;
       }
 
@@ -3224,18 +3247,20 @@
         activeRecognition = null;
       }
 
-      // Stop TTS before recording so the mic never hears speaker playback or triggers Bluetooth switching
-      if ("speechSynthesis" in window) {
+      // Only cancel TTS if it is actually speaking (avoid unnecessary audio resets on Windows)
+      if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
         window.speechSynthesis.cancel();
       }
 
       isRecording = true;
+      userStoppedRecording = false;
       inCountdown = true;
       let countdownLeft = 3;
       let speechDetected = false;
       let audioStarted = false;
       let settled = false;
-      let restartedDuringCountdown = false;
+      let retryCount = 0;
+      const sessionStartTs = Date.now();
 
       const finalSegments = [];
       let lastFinalAlts = null;
@@ -3246,7 +3271,7 @@
       micBtn.classList.remove("recording");
       micBtn.classList.add("countdown");
       micBtn.textContent = String(countdownLeft);
-      statusEl.textContent = "⏳ 准备开始：3 秒（麦克风正在提前启动...）";
+      statusEl.textContent = "⏳ 准备开始：3 秒（麦克风已同步启动...）";
       hintEl.textContent = "倒计时结束后直接大声读出上面的英文，再次点击可取消";
       liveEl.textContent = "";
       waveEl.classList.add("active");
@@ -3254,13 +3279,50 @@
       startWaveLoop(waveEl, () => (speechDetected ? 22 : inCountdown ? 8 : audioStarted ? 12 : 6));
 
       const scheduleAutoFinish = (delayMs) => {
-        if (inCountdown) return; // Don't cut off before countdown finishes!
+        if (inCountdown) return; // Never cut off before countdown finishes!
         if (recognitionAutoStopTimer) clearTimeout(recognitionAutoStopTimer);
         recognitionAutoStopTimer = setTimeout(() => {
           if (isRecording && activeRecognition) {
+            userStoppedRecording = true;
             try { activeRecognition.stop(); } catch (e) {}
           }
         }, delayMs);
+      };
+
+      const finishSession = () => {
+        if (settled) return;
+        settled = true;
+        isRecording = false;
+        activeRecognition = null;
+        clearVoiceTimers();
+        if (waveAnimFrame) {
+          cancelAnimationFrame(waveAnimFrame);
+          waveAnimFrame = null;
+        }
+        resetMicVisuals(config.prefix);
+
+        if (hadFatalError && lastErrorCode === "aborted") return;
+
+        // Build candidate alternatives from accumulated final segments (or interim fallback)
+        let candidates = [];
+        if (finalSegments.length === 1 && lastFinalAlts && lastFinalAlts.length) {
+          candidates = lastFinalAlts;
+        } else if (finalSegments.length >= 1) {
+          const fullText = [...finalSegments, lastInterim].filter(Boolean).join(" ");
+          candidates = [{ transcript: fullText, confidence: 0.9 }];
+        } else if (lastInterim) {
+          candidates = [{ transcript: lastInterim, confidence: 0.85 }];
+        }
+
+        if (candidates.length) {
+          statusEl.textContent = "✅ 评分完成！想刷更高分可以再次点击绿色麦克风";
+          hintEl.textContent = "每次跟读都会自动记录你的历史最高百分比";
+          const evaluation = evaluatePronunciation(config.targetText, candidates);
+          config.onEvaluated(evaluation);
+        } else if (!hadFatalError) {
+          statusEl.textContent = "没有听清你说的英文，请靠近麦克风再试一次";
+          hintEl.textContent = "点击绿色麦克风，等 3 秒倒计时结束后直接大声读";
+        }
       };
 
       // Visual 3 -> 2 -> 1 countdown while SpeechRecognition is ALREADY starting & warming up underneath
@@ -3274,7 +3336,7 @@
         countdownLeft--;
         if (countdownLeft > 0) {
           micBtn.textContent = String(countdownLeft);
-          statusEl.textContent = `⏳ 准备开始：${countdownLeft} 秒${audioStarted ? "（麦克风已就绪！）" : "（麦克风正在提前启动...）"}`;
+          statusEl.textContent = `⏳ 准备开始：${countdownLeft} 秒${audioStarted ? "（麦克风已就绪！）" : "（麦克风正在启动...）"}`;
         } else {
           clearInterval(countdownInterval);
           countdownInterval = null;
@@ -3297,19 +3359,18 @@
         }
       }, 1000);
 
-      // Start SpeechRecognition immediately (after 80ms TTS release) so the mic is ALREADY live during the 3-2-1 countdown!
-      recognitionStartTimer = setTimeout(() => {
-        recognitionStartTimer = null;
-        if (!isRecording) return;
+      // Launch SpeechRecognition SYNCHRONOUSLY inside click handler to preserve browser user-gesture permission!
+      const launchRecognition = (useContinuous) => {
+        if (!isRecording || settled) return;
 
-        // NOTE: Do NOT run getUserMedia/MediaRecorder concurrently with SpeechRecognition on Windows —
-        // sharing the audio capture device causes Chrome/Edge SpeechRecognition to hear silence!
         const recognition = new SpeechRecognitionAPI();
         recognition.lang = "en-US";
-        recognition.continuous = true;
+        recognition.continuous = useContinuous;
         recognition.interimResults = true;
         recognition.maxAlternatives = 5;
         activeRecognition = recognition;
+
+        let instanceErrored = false;
 
         recognition.onaudiostart = () => {
           audioStarted = true;
@@ -3368,103 +3429,175 @@
 
           if (!inCountdown) {
             if (finalSegments.length) {
-              // Wait 1.3s after a finalized phrase in case the user is still saying the rest of the sentence
               scheduleAutoFinish(1300);
             } else if (lastInterim) {
-              // If Chrome only gave interim results and then pauses, auto-finish after 2.2s
               scheduleAutoFinish(2200);
             }
           }
         };
 
         recognition.onerror = event => {
-          lastErrorCode = event.error;
-          // Ignore harmless 'aborted' when user cancels or navigates away
-          if (event.error === "aborted") {
-            hadFatalError = true;
+          lastErrorCode = event.error || "unknown";
+
+          // Ignore harmless abort when user cancels or navigates away
+          if (lastErrorCode === "aborted") {
+            if (userStoppedRecording) {
+              hadFatalError = true;
+            }
             return;
           }
-          // Ignore early no-speech during the 3-second countdown or if we already captured speech
-          if (event.error === "no-speech" && (inCountdown || finalSegments.length || lastInterim)) {
+
+          // Ignore early no-speech during the 3s countdown or if we already captured speech
+          if (lastErrorCode === "no-speech" && (inCountdown || finalSegments.length || lastInterim)) {
             return;
           }
+
+          instanceErrored = true;
           hadFatalError = true;
           clearVoiceTimers();
-          let msg = "语音识别出错，请再试一次。";
-          if (event.error === "no-speech") {
-            msg = "没有检测到声音：请靠近麦克风大声再读一遍，或点下方「测试麦克风」检查设备。";
-          } else if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-            msg = "麦克风权限被拦截：请点击浏览器地址栏左侧锁形/麦克风图标，选择「允许」。";
-          } else if (event.error === "audio-capture") {
-            msg = "无法访问麦克风：请检查电脑麦克风是否插好或被其他软件占用。";
-          } else if (event.error === "network") {
-            msg = "语音识别需要联网连接服务（请确保 Chrome/Edge 可正常上网）。";
+
+          let msg = `语音识别出错（${lastErrorCode}），请再试一次。`;
+          let detail = "";
+          if (lastErrorCode === "no-speech") {
+            msg = "没有检测到声音：请靠近麦克风大声再读一遍。";
+            detail = "原因代码：no-speech（未收到清晰语音）。可先点下方「🔧 测试麦克风」确认设备音量。";
+          } else if (lastErrorCode === "not-allowed" || lastErrorCode === "service-not-allowed") {
+            msg = "麦克风或语音识别权限被拦截。";
+            detail = `原因代码：${lastErrorCode}。请点击浏览器地址栏左侧图标允许麦克风，或改用 Google Chrome / Microsoft Edge。`;
+          } else if (lastErrorCode === "audio-capture") {
+            msg = "无法访问麦克风设备。";
+            detail = "原因代码：audio-capture。请检查麦克风是否插好、未静音，且未被其他软件独占。";
+          } else if (lastErrorCode === "network") {
+            msg = "当前浏览器无法连接到云端语音识别服务！";
+            detail = "原因代码：network（常见于 Brave / Opera / 离线环境 / 网络拦截 Google 语音服务）。请改用 Google Chrome，或点击下方「🎤 离线录音回放」练习对比！";
           }
+
           statusEl.textContent = msg;
-          hintEl.textContent = "点击下方「🔧 测试麦克风」可实时查看电脑是否收到你的声音";
+          hintEl.textContent = "查看下方提示排查原因，或使用离线录音 / 手动自测";
+          if (diagEl && detail) {
+            diagEl.innerHTML = `<div style="margin-top:8px; padding:9px 12px; border-radius:10px; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; font-size:12.5px; text-align:left;">⚠️ ${escapeHtml(detail)}</div>`;
+          }
           playTone("error");
         };
 
         recognition.onend = () => {
-          // If recognition closed early during the 3s countdown without fatal error or captured speech, restart it seamlessly
-          if (inCountdown && isRecording && !hadFatalError && !finalSegments.length && !lastInterim && !restartedDuringCountdown) {
-            restartedDuringCountdown = true;
-            try {
-              recognition.start();
-              return;
-            } catch (e) {}
-          }
-
           if (settled) return;
-          settled = true;
-          isRecording = false;
-          if (activeRecognition === recognition) activeRecognition = null;
-          clearVoiceTimers();
-          if (waveAnimFrame) {
-            cancelAnimationFrame(waveAnimFrame);
-            waveAnimFrame = null;
+
+          const elapsed = Date.now() - sessionStartTs;
+          const gotSpeech = finalSegments.length > 0 || lastInterim.length > 0;
+
+          // If Chrome/Edge closed prematurely during countdown or within first 2.5s without fatal error & without user clicking stop,
+          // spin up a fresh SpeechRecognition instance (falling back to continuous=false on retry, which is much more stable on some browsers!)
+          if (!userStoppedRecording && !hadFatalError && !instanceErrored && !gotSpeech && (inCountdown || elapsed < 2500) && retryCount < 2) {
+            retryCount++;
+            activeRecognition = null;
+            recognitionRetryTimer = setTimeout(() => {
+              recognitionRetryTimer = null;
+              if (isRecording && !settled) {
+                launchRecognition(false);
+              }
+            }, 180);
+            return;
           }
 
-          micBtn.classList.remove("recording", "countdown");
-          micBtn.textContent = "🎙️";
-          waveEl.classList.remove("active");
-          waveEl.querySelectorAll(".wave-bar").forEach(b => (b.style.height = "6px"));
-
-          if (hadFatalError && lastErrorCode === "aborted") return;
-
-          // Build candidate alternatives from accumulated final segments (or interim fallback)
-          let candidates = [];
-          if (finalSegments.length === 1 && lastFinalAlts && lastFinalAlts.length) {
-            candidates = lastFinalAlts;
-          } else if (finalSegments.length >= 1) {
-            const fullText = [...finalSegments, lastInterim].filter(Boolean).join(" ");
-            candidates = [{ transcript: fullText, confidence: 0.9 }];
-          } else if (lastInterim) {
-            candidates = [{ transcript: lastInterim, confidence: 0.85 }];
+          // If continuous=false ended right after countdown while still waiting for user to finish speaking (no speech yet, during countdown ended)
+          if (!userStoppedRecording && !hadFatalError && !instanceErrored && inCountdown && !gotSpeech && retryCount < 4) {
+            retryCount++;
+            activeRecognition = null;
+            recognitionRetryTimer = setTimeout(() => {
+              recognitionRetryTimer = null;
+              if (isRecording && !settled) {
+                launchRecognition(false);
+              }
+            }, 150);
+            return;
           }
 
-          if (candidates.length) {
-            statusEl.textContent = "✅ 评分完成！想刷更高分可以再次点击绿色麦克风";
-            hintEl.textContent = "每次跟读都会自动记录你的历史最高百分比";
-            const evaluation = evaluatePronunciation(config.targetText, candidates);
-            config.onEvaluated(evaluation);
-          } else if (!hadFatalError) {
-            statusEl.textContent = "没有听清你说的英文，请靠近麦克风再试一次";
-            hintEl.textContent = "点击绿色麦克风，等 3 秒倒计时结束后直接大声读";
-          }
+          finishSession();
         };
 
         try {
           recognition.start();
         } catch (e) {
-          settled = true;
-          stopAllRecording(true);
-          micBtn.classList.remove("recording", "countdown");
-          micBtn.textContent = "🎙️";
-          waveEl.classList.remove("active");
-          statusEl.textContent = "启动麦克风失败，请刷新页面后再试一次。";
+          hadFatalError = true;
+          lastErrorCode = e?.name || "start-error";
+          statusEl.textContent = `无法启动语音识别（${lastErrorCode}），请刷新页面或改用 Chrome 浏览器。`;
+          finishSession();
         }
-      }, 80);
+      };
+
+      // Start immediately (synchronously) on user click!
+      launchRecognition(true);
+    }
+
+    async function runLocalReplayRecord(prefix) {
+      const outEl = document.getElementById(`${prefix}-micTestOut`);
+      if (!outEl) return;
+
+      if (isRecording) stopAllRecording(true);
+
+      if (micTestActive && activeMediaRecorder && activeMediaRecorder.state === "recording") {
+        activeMediaRecorder.stop();
+        return;
+      }
+
+      stopMicTest();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        outEl.textContent = "当前浏览器不支持本地录音。";
+        return;
+      }
+
+      outEl.textContent = "正在开启本地录音...";
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        activeMediaStream = stream;
+        micTestActive = true;
+        recordedChunks = [];
+        const recorder = new MediaRecorder(stream);
+        const mime = recorder.mimeType || "audio/webm";
+        activeMediaRecorder = recorder;
+
+        recorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+        recorder.onstop = () => {
+          stopMicTest();
+          if (recordedChunks.length) {
+            if (lastRecordedAudioUrl) URL.revokeObjectURL(lastRecordedAudioUrl);
+            const blob = new Blob(recordedChunks, { type: mime });
+            lastRecordedAudioUrl = URL.createObjectURL(blob);
+            outEl.innerHTML = `✅ 录音完成！<button class="btn btn-soft" style="padding:4px 10px; font-size:12px; margin-left:6px;" onclick="playMyRecording()">▶️ 听我的录音</button>（可点击上方「标准朗读」对比发音）`;
+          } else {
+            outEl.textContent = "未录到声音，请再试一次。";
+          }
+        };
+
+        recorder.start();
+        let left = 4;
+        outEl.textContent = `🔴 离线录音中... 请大声读英文（还剩 ${left} 秒，再点一次按钮可提前结束）`;
+        const t = setInterval(() => {
+          left--;
+          if (!micTestActive || recorder.state !== "recording") {
+            clearInterval(t);
+            return;
+          }
+          if (left > 0) {
+            outEl.textContent = `🔴 离线录音中... 请大声读英文（还剩 ${left} 秒，再点一次按钮可提前结束）`;
+          } else {
+            clearInterval(t);
+            try { recorder.stop(); } catch (e) {}
+          }
+        }, 1000);
+      } catch (e) {
+        stopMicTest();
+        outEl.textContent = "❌ 无法打开麦克风，请允许浏览器麦克风权限。";
+      }
+    }
+
+    function playMyRecording() {
+      if (!lastRecordedAudioUrl) return;
+      const audio = new Audio(lastRecordedAudioUrl);
+      audio.play().catch(() => {});
     }
 
     async function testMicrophone(prefix) {
@@ -3557,10 +3690,14 @@
           </div>
 
           <div class="live-transcript en-font" id="${prefix}-liveTranscript"></div>
+          <div id="${prefix}-micDiag"></div>
           <div id="${prefix}-scoreArea"></div>
 
           <div style="margin-top:10px; display:flex; flex-direction:column; align-items:center; gap:6px;">
-            <button class="btn btn-secondary" style="padding:6px 12px; font-size:12.5px;" onclick="testMicrophone('${prefix}')">🔧 听不到声音？点这里测试麦克风</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <button class="btn btn-secondary" style="padding:6px 12px; font-size:12.5px;" onclick="testMicrophone('${prefix}')">🔧 测试麦克风音量</button>
+              <button class="btn btn-secondary" style="padding:6px 12px; font-size:12.5px;" onclick="runLocalReplayRecord('${prefix}')">🎤 离线录音回放对比</button>
+            </div>
             <div id="${prefix}-micTestOut" style="font-size:12px; color:var(--text-muted); max-width:520px;"></div>
           </div>
 
